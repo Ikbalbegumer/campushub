@@ -23,6 +23,8 @@ public class RegistrationAppService : IRegistrationService
         // 2-4) Kontrol + kayit tek transaction icinde: ayni anda gelen istekler sirayla islenir
         return await _repo.InTransactionAsync(async () =>
         {
+            await _repo.LockEventAsync(req.EventId);
+
             // 2) Mevcut kayit kontrolu
             var existing = await _repo.GetByUserAndEventAsync(req.UserId, req.EventId);
             if (existing is { Status: RegistrationStatus.REGISTERED })

@@ -134,7 +134,7 @@ GET {EVENT_SERVICE_URL}/events/{id}
 Diğer alanlar (`clubId`, `description`, `startTime` …) yok sayılır. Alan adları büyük/küçük harfe duyarsızdır ama **camelCase** öneriyoruz.
 
 **Grup 3'ten teyit beklediğimiz konular:**
-1. Entegrasyonda servisinizin adresi: varsayılan olarak `http://event-container:8002` kullanıyoruz.
+1. Servis adresi: Grup 3 teyit etti, `http://club-event-service:8003` (lokalde `http://localhost:8003`).
 2. Olmayan etkinlik için gerçekten **404** dönüyor musunuz? (200 + boş gövde dönerseniz bunu hata sayarız.)
 3. `capacity` alanının adı ve tipi kapsamdaki örnekteki gibi mi?
 
@@ -153,11 +153,11 @@ services:
     environment:
       PORT: "8004"
       DB_PATH: /app/data/registrations.db
-      EVENT_SERVICE_URL: http://event-container:8002   # Grup 3'ün container adı/portu
+      EVENT_SERVICE_URL: http://club-event-service:8003   # Grup 3'ün container adı/portu
     volumes:
       - registration-data:/app/data
     depends_on:
-      - event-service          # Grup 3'ün compose'daki servis adı
+      - club-event-service     # Grup 3'ün compose'daki servis adı
     restart: unless-stopped
 
 volumes:
@@ -174,4 +174,7 @@ volumes:
 |---|---|---|
 | `PORT` | Servis portu | `8004` |
 | `DB_PATH` | SQLite dosyası | `/app/data/registrations.db` |
-| `EVENT_SERVICE_URL` | Event Service adresi | `http://event-container:8002` |
+| `EVENT_SERVICE_URL` | Event Service adresi | `http://club-event-service:8003` |
+| `EVENT_SERVICE_TIMEOUT_SECONDS` | Event Service çağrısı zaman aşımı (deneme başına) | `5` |
+| `DATABASE_URL` | Verilirse SQLite yerine ortak PostgreSQL kullanılır (`postgres://...`) | – |
+| `DB_SCHEMA` | PostgreSQL'de tablonun durduğu schema | `registration` |

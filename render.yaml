@@ -1,0 +1,22 @@
+# Render Blueprint: Render panelinde "New > Blueprint" ile bu repo secilince servis otomatik tanimlanir.
+# Adim adim rehber: docs/deploy.md
+services:
+  - type: web
+    name: campushub-registration-service
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /health
+    envVars:
+      # Ortak PostgreSQL'in "External Database URL" adresi (postgres://...). Panelden girilir, repoya yazilmaz.
+      # Bos birakilirsa gecici SQLite kullanilir: servis her yeniden basladiginda kayitlar silinir.
+      - key: DATABASE_URL
+        sync: false
+      - key: DB_SCHEMA
+        value: registration
+      # Grup 3'un Render adresi, or. https://campushub-club-event.onrender.com
+      - key: EVENT_SERVICE_URL
+        sync: false
+      # Ucretsiz Render servisleri uykudan ~30-50 sn'de uyanir; 5 sn (x3 deneme) yetmeyebilir
+      - key: EVENT_SERVICE_TIMEOUT_SECONDS
+        value: "15"

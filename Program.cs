@@ -9,18 +9,32 @@ var builder = WebApplication.CreateBuilder(args);
 
 // configuration (ortam degiskenleri: bkz. .env.example)
 var dbPath = builder.Configuration["DB_PATH"] ?? "registrations.db";
-var eventServiceUrl = builder.Configuration["EVENT_SERVICE_URL"] ?? "http://localhost:8002";
+// DATABASE_URL verilirse ortak PostgreSQL kullanilir (Render'daki "External Database URL")
+var databaseUrl = builder.Configuration["DATABASE_URL"];
+var usePostgres = !string.IsNullOrWhiteSpace(databaseUrl);
+var dbSchema = usePostgres
+    ? DatabaseSetup.ValidateSchemaName(builder.Configuration["DB_SCHEMA"] ?? DatabaseSetup.DefaultSchema)
+    : null;
+var eventServiceUrl = builder.Configuration["EVENT_SERVICE_URL"] ?? "http://localhost:8003";
+var eventServiceTimeout = builder.Configuration.GetValue("EVENT_SERVICE_TIMEOUT_SECONDS", 5);
 var port = builder.Configuration["PORT"] ?? "8004";
 builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
 // database + repository + service (dependency injection)
-builder.Services.AddDbContext<RegistrationDbContext>(o => o.UseSqlite($"Data Source={dbPath}"));
+builder.Services.AddSingleton(new DatabaseSettings(dbSchema));
+builder.Services.AddDbContext<RegistrationDbContext>(o =>
+{
+    if (usePostgres)
+        o.UseNpgsql(DatabaseSetup.ToNpgsqlConnectionString(databaseUrl!));
+    else
+        o.UseSqlite($"Data Source={dbPath}");
+});
 builder.Services.AddScoped<IRegistrationRepository, RegistrationRepository>();
 builder.Services.AddScoped<IRegistrationService, RegistrationAppService>();
 builder.Services.AddHttpClient<IEventClient, HttpEventClient>(c =>
 {
     c.BaseAddress = new Uri(eventServiceUrl);
-    c.Timeout = TimeSpan.FromSeconds(5); // sonsuz bekleme yok
+    c.Timeout = TimeSpan.FromSeconds(eventServiceTimeout); // sonsuz bekleme yok
 });
 
 builder.Services.AddControllers()
@@ -36,7 +50,10 @@ builder.Services.AddSwaggerGen(o => o.SwaggerDoc("v1", new OpenApiInfo
 var app = builder.Build();
 
 using (var scope = app.Services.CreateScope())
-    scope.ServiceProvider.GetRequiredService<RegistrationDbContext>().Database.EnsureCreated();
+    DatabaseSetup.Initialize(scope.ServiceProvider.GetRequiredService<RegistrationDbContext>());
+
+app.Logger.LogInformation("Veritabani: {Database}, Event Service: {EventService}",
+    usePostgres ? $"PostgreSQL (schema {dbSchema})" : $"SQLite ({dbPath})", eventServiceUrl);
 
 app.UseMiddleware<ErrorHandlingMiddleware>();
 app.UseSwagger();

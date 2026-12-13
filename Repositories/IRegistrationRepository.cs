@@ -17,4 +17,9 @@ public interface IRegistrationRepository
     /// "BEGIN IMMEDIATE" demektir: ayni anda gelen kayit istekleri kontrol + ekleme
     /// adimlarini sirayla yapar, boylece kapasite asilmaz ve cift kayit olusmaz.
     Task<T> InTransactionAsync<T>(Func<Task<T>> work);
+
+    /// Transaction icinde cagrilir: ayni etkinlige gelen kayitlari transaction bitene kadar siralar.
+    /// SQLite'ta BEGIN IMMEDIATE bunu zaten yaptigi icin bir sey yapmaz;
+    /// PostgreSQL'de etkinlik bazli kilit (pg_advisory_xact_lock) alir.
+    Task LockEventAsync(int eventId);
 }

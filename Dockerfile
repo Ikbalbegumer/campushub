@@ -27,7 +27,7 @@ COPY --from=build /app/publish ./
 # Varsayilan ortam degiskenleri (docker run -e / compose ile ezilebilir)
 ENV PORT=8004 \
     DB_PATH=/app/data/registrations.db \
-    EVENT_SERVICE_URL=http://event-container:8002
+    EVENT_SERVICE_URL=http://club-event-service:8003
 
 EXPOSE 8004
 

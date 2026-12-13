@@ -1,5 +1,6 @@
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using RegistrationService.Data;
 using RegistrationService.Exceptions;
 using RegistrationService.Models;
@@ -36,7 +37,8 @@ public class RegistrationRepository : IRegistrationRepository
         {
             await _db.SaveChangesAsync();
         }
-        catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteErrorCode: SqliteConstraintError })
+        catch (DbUpdateException ex) when (ex.InnerException is SqliteException { SqliteErrorCode: SqliteConstraintError }
+                                               or PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
             // (UserId, EventId) unique index'i ihlal edildi: 500 yerine 409 dondur.
             throw new ConflictException("ALREADY_REGISTERED",
@@ -59,6 +61,14 @@ public class RegistrationRepository : IRegistrationRepository
         var result = await work();
         await tx.CommitAsync();
         return result;
+    }
+
+    public async Task LockEventAsync(int eventId)
+    {
+        // PostgreSQL varsayilan olarak ayni anda gelen transaction'lari siralamaz (READ COMMITTED).
+        // Kilit transaction bitince (commit/rollback) otomatik birakilir.
+        if (_db.Database.IsNpgsql())
+            await _db.Database.ExecuteSqlInterpolatedAsync($"SELECT pg_advisory_xact_lock({(long)eventId})");
     }
 
     // SQLITE_CONSTRAINT hata kodu

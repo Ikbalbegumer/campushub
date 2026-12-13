@@ -1,13 +1,15 @@
 # CampusHub – Registration Service
 
-ASP.NET Core 8 (C#) ile yazilmis etkinlik kayit mikroservisi. EF Core + SQLite kullanir.
+ASP.NET Core 8 (C#) ile yazilmis etkinlik kayit mikroservisi. EF Core kullanir: lokalde SQLite,
+bulutta ortak PostgreSQL sunucusunda kendi `registration` schema'si (`DATABASE_URL` verilirse).
 
 ## Katmanlar
-Controller -> Service -> Repository -> DbContext (SQLite). Event Service'e `IEventClient` ile HTTP uzerinden erisilir.
+Controller -> Service -> Repository -> DbContext (SQLite / PostgreSQL). Event Service'e `IEventClient` ile HTTP uzerinden erisilir.
 
 ## Dokumanlar
 - [docs/architecture.md](docs/architecture.md) – mimari, kayit akisi, veri modeli, hata yonetimi, dayaniklilik
 - [docs/api-contract.md](docs/api-contract.md) – diger gruplar icin API sozlesmesi (Gateway, Event Service, entegrasyon compose)
+- [docs/deploy.md](docs/deploy.md) – Render'a deploy ve ortak PostgreSQL
 - OpenAPI: calisirken `/swagger`, ya da Actions'taki son CI calismasinin `openapi` artifact'i
 
 ## Calistirma
@@ -51,6 +53,8 @@ xUnit ile `tests/RegistrationService.Tests` altinda:
 - `ApiTests` – servis bellekte ayaga kaldirilip HTTP ile test edilir (status kodlari, filtreler ve ortak hata formati)
 - `RegistrationRepositoryTests` – unique index ihlalinin 409'a cevrilmesi, transaction geri alma
 - `EsZamanliKayitTests` – ayni anda gelen isteklerde kapasite asilmamasi ve cift kayit olusmamasi
+- `DatabaseSetupTests` – PostgreSQL adres cevirisi, schema adi kontrolu
+- `PostgresTests` – gercek PostgreSQL'de ayni senaryolar (sadece `TEST_DATABASE_URL` varsa calisir; CI'da calisir)
 
 Testler her push ve pull request'te GitHub Actions ile otomatik calisir (`.github/workflows/ci.yml`).
 
@@ -68,7 +72,10 @@ docker run --rm -v "${PWD}:/src" -w /src mcr.microsoft.com/dotnet/sdk:8.0 dotnet
 |---|---|---|
 | PORT | Servis portu | 8004 |
 | DB_PATH | SQLite dosyasi | registrations.db |
-| EVENT_SERVICE_URL | Event Service adresi | http://localhost:8002 |
+| EVENT_SERVICE_URL | Event Service adresi (Grup 3) | http://localhost:8003 |
+| EVENT_SERVICE_TIMEOUT_SECONDS | Event Service cagrisi zaman asimi (deneme basina) | 5 |
+| DATABASE_URL | Verilirse SQLite yerine PostgreSQL (`postgres://...` veya `Host=...`) | – |
+| DB_SCHEMA | PostgreSQL'de tablonun durdugu schema | registration |
 
 ## Endpointler
 | Metod | Yol | Aciklama |

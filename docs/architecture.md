@@ -118,6 +118,7 @@ Servis katmanı hataları **exception** olarak fırlatır; `ErrorHandlingMiddlew
 | Servis beklenmeyen durumda çökmez | Middleware her exception'ı yakalar, 500 döner |
 
 **Eşzamanlı istekler:** Kontrol + kayıt adımları tek transaction'da çalışır. SQLite'ta EF Core transaction'ı `BEGIN IMMEDIATE` ile başlar; ikinci istek ilki bitene kadar bekler. Böylece son 1 yer kalmışken iki kişi aynı anda kayıt olamaz. Bu davranış `EsZamanliKayitTests` ile test edilir (kapasitesi 1 olan etkinliğe 10 eşzamanlı istek → tam 1 kayıt).
+PostgreSQL bunu kendiliğinden yapmadığı için (READ COMMITTED) transaction başında etkinlik bazlı kilit alınır: `pg_advisory_xact_lock(eventId)`. Aynı etkinliğe gelen kayıtlar sıraya girer, farklı etkinlikler birbirini beklemez. `PostgresTests` aynı senaryoları gerçek PostgreSQL'de dener.
 
 ## 7. Çalıştırma ve dağıtım
 
@@ -125,15 +126,20 @@ Servis katmanı hataları **exception** olarak fırlatır; `ErrorHandlingMiddlew
 |---|---|
 | `PORT` | `8004` |
 | `DB_PATH` | `/app/data/registrations.db` |
-| `EVENT_SERVICE_URL` | `http://event-container:8002` |
+| `EVENT_SERVICE_URL` | `http://club-event-service:8003` |
+| `EVENT_SERVICE_TIMEOUT_SECONDS` | `5` |
+| `DATABASE_URL` | – (verilirse SQLite yerine PostgreSQL) |
+| `DB_SCHEMA` | `registration` |
 
+- **Ortak veritabanı:** Grup 2, 3 ve 4 tek PostgreSQL sunucusunu paylaşır; her servis kendi schema'sındadır (bizimki `registration`), başka schema'daki tabloya erişilmez (kapsam madde 6 ve 28). Tablo açılışta yoksa oluşturulur; `EnsureCreated` kullanılmaz çünkü veritabanında başka grupların tabloları varsa hiçbir şey yapmaz.
+- **Render:** `render.yaml` ve adım adım rehber [deploy.md](deploy.md).
 - **Dockerfile:** İki aşamalı (SDK ile derle → sadece ASP.NET runtime ile çalıştır), root olmayan `app` kullanıcısı, `/health`'i kontrol eden `HEALTHCHECK`, veritabanı `/app/data` volume'unda.
 - **Lokal deneme:** `docker compose up -d --build` servisi nginx ile yazılmış **sahte bir Event Service** ile birlikte başlatır (Grup 3 hazır olmadan uçtan uca test için).
 - **Entegrasyon:** `campushub-integration` compose tanımı [api-contract.md](api-contract.md#6-entegrasyon-compose-tanımı) içinde.
 
 ## 8. Test stratejisi
 
-xUnit ile 38 test, `tests/RegistrationService.Tests` altında:
+xUnit ile `tests/RegistrationService.Tests` altında:
 
 | Sınıf | Ne test eder |
 |---|---|
@@ -142,8 +148,11 @@ xUnit ile 38 test, `tests/RegistrationService.Tests` altında:
 | `ApiTests` | Servis bellekte ayağa kaldırılıp gerçek HTTP istekleriyle: durum kodları, filtreler, hata formatı |
 | `RegistrationRepositoryTests` | Unique indeks ihlali → 409, transaction geri alma |
 | `EsZamanliKayitTests` | Eşzamanlı isteklerde kapasite aşılmaması ve çift kayıt olmaması |
+| `DatabaseSetupTests` | Render'ın `postgres://` adresinin çevrilmesi, schema adı kontrolü, tablonun kendi schema'sında oluşması |
+| `PostgresTests` | Gerçek PostgreSQL'de: başka grubun tabloları varken tablo oluşturma, eşzamanlı kayıt, unique ihlali → 409 |
 
 Testler dış servise bağlanmaz: Event Service yerine `FakeEventClient`, veritabanı olarak bellekte SQLite kullanılır.
+`PostgresTests` yalnızca `TEST_DATABASE_URL` tanımlıysa çalışır; CI bunun için geçici bir PostgreSQL container'ı açar.
 
 ## 9. Geliştirme süreci
 
@@ -159,5 +168,5 @@ feature branch → Pull Request → CI (test + docker build) → review (1 onay)
 - **Kimlik doğrulama yok:** `userId` Gateway'den geldiği gibi kabul edilir; Gateway'in token'daki kullanıcıyı göndermesi gerekir.
 - **Kullanıcı varlığı kontrol edilmez:** Auth Service'e "bu kullanıcı var mı?" diye sorulmuyor (kapsam bunu zorunlu tutmuyor).
 - **Event Service cevap vermezse en kötü ~15 sn bekleme:** Deneme başına timeout düşürülerek kısaltılabilir.
-- **SQLite tek makine için:** Servisin birden fazla kopyası aynı anda çalıştırılacaksa PostgreSQL gibi bir veritabanına geçmek gerekir.
+- **SQLite tek makine için:** Birden fazla kopya ya da kalıcı bulut verisi için `DATABASE_URL` ile PostgreSQL kullanılmalı.
 - **Live Data Service'e olay gönderilmiyor:** Kayıt olayları canlı dashboard'a iletilmiyor (kapsamda zorunlu değil).

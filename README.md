@@ -10,6 +10,7 @@ Controller -> Service -> Repository -> DbContext (SQLite / PostgreSQL). Event Se
 - [docs/architecture.md](docs/architecture.md) – mimari, kayit akisi, veri modeli, hata yonetimi, dayaniklilik
 - [docs/api-contract.md](docs/api-contract.md) – diger gruplar icin API sozlesmesi (Gateway, Event Service, entegrasyon compose)
 - [docs/deploy.md](docs/deploy.md) – Render'a deploy ve ortak PostgreSQL
+- [integration/README.md](integration/README.md) – 6 grubun servisi + ortak PostgreSQL tek komutla (docker compose) ve uctan uca test
 - OpenAPI: calisirken `/swagger`, ya da Actions'taki son CI calismasinin `openapi` artifact'i
 
 ## Calistirma
@@ -74,6 +75,7 @@ docker run --rm -v "${PWD}:/src" -w /src mcr.microsoft.com/dotnet/sdk:8.0 dotnet
 | DB_PATH | SQLite dosyasi | registrations.db |
 | EVENT_SERVICE_URL | Event Service adresi (Grup 3) | http://localhost:8003 |
 | EVENT_SERVICE_TIMEOUT_SECONDS | Event Service cagrisi zaman asimi (deneme basina) | 5 |
+| EVENT_SERVICE_TOTAL_TIMEOUT_SECONDS | Butun denemelerin toplam suresi (Gateway'in REQUEST_TIMEOUT_MS'inden kisa olmali) | 4.5 |
 | DATABASE_URL | Verilirse SQLite yerine PostgreSQL (`postgres://...` veya `Host=...`) | – |
 | DB_SCHEMA | PostgreSQL'de tablonun durdugu schema | registration |
 

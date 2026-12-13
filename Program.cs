@@ -17,6 +17,8 @@ var dbSchema = usePostgres
     : null;
 var eventServiceUrl = builder.Configuration["EVENT_SERVICE_URL"] ?? "http://localhost:8003";
 var eventServiceTimeout = builder.Configuration.GetValue("EVENT_SERVICE_TIMEOUT_SECONDS", 5);
+// Butun denemelerin toplam suresi. Gateway'in REQUEST_TIMEOUT_MS'inden (varsayilan 5 sn) kisa olmali.
+var eventServiceTotalTimeout = builder.Configuration.GetValue("EVENT_SERVICE_TOTAL_TIMEOUT_SECONDS", 4.5);
 var port = builder.Configuration["PORT"] ?? "8004";
 builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
 
@@ -31,6 +33,7 @@ builder.Services.AddDbContext<RegistrationDbContext>(o =>
 });
 builder.Services.AddScoped<IRegistrationRepository, RegistrationRepository>();
 builder.Services.AddScoped<IRegistrationService, RegistrationAppService>();
+builder.Services.AddSingleton(new EventClientOptions(TimeSpan.FromSeconds(eventServiceTotalTimeout)));
 builder.Services.AddHttpClient<IEventClient, HttpEventClient>(c =>
 {
     c.BaseAddress = new Uri(eventServiceUrl);

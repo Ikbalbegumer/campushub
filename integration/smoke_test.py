@@ -219,6 +219,17 @@ def section_flow():
     s, j, raw, _ = http("POST", f"{GATEWAY}/api/registrations", {"eventId": event_id})
     check("Token olmadan kayit -> 401", s == 401, f"gelen {s}")
 
+    # Gateway'i atlayip Registration Service'e dogrudan gitmek (Render'da adres herkese acik)
+    s, j, raw, _ = http("POST", f"{REGISTRATION}/registrations", {"userId": user_b, "eventId": event_id})
+    check("Gateway atlanarak dogrudan Registration'a tokensiz istek -> 401", s == 401, f"gelen {s} {raw[:100]}")
+    s, j, raw, _ = http("POST", f"{REGISTRATION}/registrations", {"userId": user_b, "eventId": event_id}, token_a)
+    check("Dogrudan Registration'a baskasi adina kayit -> 403", s == 403, f"gelen {s} {raw[:100]}")
+    s, j, raw, _ = http("POST", f"{EVENT}/events", {"clubId": club_id, "title": "Gateway'siz etkinlik",
+                        "startTime": "2026-12-21T10:00:00", "capacity": 5})
+    if s == 201:
+        finding("yuksek", "Club/Event Service'e Gateway atlanarak tokensiz etkinlik eklenebiliyor "
+                          "(POST /events, POST /clubs kimlik kontrolu yapmiyor).")
+
     return {"token_a": token_a, "user_a": user_a, "user_b": user_b, "email_a": email_a}
 
 

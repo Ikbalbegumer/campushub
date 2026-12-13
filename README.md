@@ -78,6 +78,7 @@ docker run --rm -v "${PWD}:/src" -w /src mcr.microsoft.com/dotnet/sdk:8.0 dotnet
 | EVENT_SERVICE_TOTAL_TIMEOUT_SECONDS | Butun denemelerin toplam suresi (Gateway'in REQUEST_TIMEOUT_MS'inden kisa olmali) | 4.5 |
 | DATABASE_URL | Verilirse SQLite yerine PostgreSQL (`postgres://...` veya `Host=...`) | – |
 | DB_SCHEMA | PostgreSQL'de tablonun durdugu schema | registration |
+| JWT_SECRET | Verilirse /registrations gecerli Bearer token ister; Auth ve Gateway ile AYNI anahtar olmali | – (kontrol kapali) |
 
 ## Endpointler
 | Metod | Yol | Aciklama |

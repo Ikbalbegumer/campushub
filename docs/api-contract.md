@@ -92,7 +92,7 @@ Beklenmeyen bir hata olursa servis çökmez, **500** `INTERNAL_ERROR` döner.
 
 ## 4. Gateway için notlar (Grup 1)
 
-- **`userId`'yi kullanıcıdan değil, token'dan alın.** Registration Service kimlik doğrulama yapmıyor; isteği hangi `userId` ile gönderirseniz o kullanıcı adına kayıt açılır. Gateway, Auth Service'in verdiği JWT'deki `userId`'yi koyarak bize iletmeli.
+- **`userId`'yi kullanıcıdan değil, token'dan alın ve `Authorization` başlığını bize iletin.** Registration Service'te `JWT_SECRET` verildiyse (Auth ve Gateway ile aynı anahtar) her `/registrations` isteği geçerli bir Bearer token ister: token yoksa 401, başkası adına kayıt / başkasının kaydını görme ya da iptal 403 (`SYSTEM_ADMIN` hariç). `JWT_SECRET` verilmezse servis `userId`'yi olduğu gibi kabul eder.
 - **Ekranlara göre hangi çağrı:**
 
   | Ekran (kapsam 7.2) | Çağrı |

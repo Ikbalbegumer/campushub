@@ -129,6 +129,20 @@ def new_user(label, role=None, password="Test12345!"):
     return s, s2, token, (j2 or {}).get("userId"), email
 
 
+def container_restarts(name):
+    if not shutil.which("docker"):
+        return None
+    r = subprocess.run(["docker", "inspect", "-f", "{{.RestartCount}}", name], capture_output=True, text=True)
+    return int(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip().isdigit() else None
+
+
+def container_logs(name):
+    if not shutil.which("docker"):
+        return ""
+    r = subprocess.run(["docker", "logs", name], capture_output=True, text=True)
+    return r.stdout + r.stderr
+
+
 def psql(user, password, sql):
     """Ortak veritabaninda, verilen kullaniciyla SQL calistirir (docker exec)."""
     cmd = ["docker", "exec", "-e", f"PGPASSWORD={password}", DB_CONTAINER,
@@ -375,20 +389,26 @@ def section_live_data(token):
 
     s, j, raw, _ = http("POST", f"{GATEWAY}/api/stream/start", {"rate": 50}, token)
     info(f"Gateway POST /api/stream/start -> {s} {raw[:100]}")
-    if s == 404:
-        finding("orta", "Gateway /api/stream/start ve /stop'u Live Data'ya iletiyor ama Live Data'da bu endpoint'ler yok "
-                        "(sadece /health ve /ws var): web arayuzundeki baslat/durdur dugmeleri calismiyor.")
+    s_direct, _, raw_direct, _ = http("POST", f"{LIVE}/stream/start", {"rate": 50})
+    if s_direct == 404:
+        finding("orta", f"Live Data'da /stream/start ve /stream/stop yok (dogrudan: 404 {raw_direct.strip()!r}); "
+                        f"Gateway bunu kullaniciya HTTP {s} olarak donuyor. Web arayuzundeki baslat/durdur dugmeleri calismiyor.")
     info("Gateway, Authorization basligini (kullanici token'i) Live Data'ya da iletiyor; Live Data token'i "
          "kullanmiyor ve loglamiyor. Sifrelere erisimi yok: veritabani ya da Auth baglantisi bulunmuyor.")
 
+    restarts_before = container_restarts("live-data-container")
     asyncio.run(ws_churn(LIVE_WS))
-    time.sleep(2)
-    s, _, _, _ = http("GET", f"{LIVE}/health", timeout=5)
-    if s != 200:
+    time.sleep(3)
+    restarts_after = container_restarts("live-data-container")
+    crashed = restarts_after is not None and restarts_before is not None and restarts_after > restarts_before
+    logs = container_logs("live-data-container")
+    if crashed or "concurrent map" in logs:
         finding("yuksek", "Ayni anda cok sayida WebSocket baglantisi acilip kapaninca Live Data coktu "
-                          "(istemci map'i kilitsiz: 'concurrent map writes').")
+                          "('fatal error: concurrent map writes', container yeniden baslatildi: "
+                          f"{restarts_before} -> {restarts_after}). Istemci map'i kilitsiz.")
     else:
-        info("Baglanti stres testinden sonra Live Data ayakta (kilitsiz map yine de risk; bkz. rapor).")
+        s, _, _, _ = http("GET", f"{LIVE}/health", timeout=5)
+        info(f"Baglanti stres testinden sonra Live Data /health -> {s}; cokme gorulmedi (kilitsiz map yine de risk).")
 
 
 # ------------------------------------------------------------------ main

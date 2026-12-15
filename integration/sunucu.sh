@@ -2,6 +2,7 @@
 # Butun CampusHub'i tek sunucuda yonetir. Rehber: ../docs/tek-sunucu.md
 #
 #   ./sunucu.sh kur [alan-adi]   ilk kurulum ve guncelleme (Codespaces'te alan adi yazilmaz)
+#   ./sunucu.sh ac               Codespaces: siteyi herkese acar (yeniden baslayinca kapanir)
 #   ./sunucu.sh ornek            ornek kulup ve etkinlik ekler
 #   ./sunucu.sh test             uctan uca test (test verisi birakir, sonra: sifirla)
 #   ./sunucu.sh durum            servislerin durumu
@@ -60,10 +61,16 @@ kur() {
   dc up -d --wait --wait-timeout 900 || { dc ps -a; hata "Bazi servisler acilmadi. Bakmak icin: ./sunucu.sh log"; }
   echo
   echo "Hazir: https://$(env_oku DOMAIN)   (Swagger: https://$(env_oku DOMAIN)/docs)"
+  [ "$site" != ":80" ] || echo "Siteyi herkese acmak icin: ./sunucu.sh ac"
 }
 
 case "${1:-}" in
   kur)     kur "${2:-}" ;;
+  ac)
+    [ "${CODESPACES:-}" = "true" ] || hata "Bu komut sadece GitHub Codespaces icindir."
+    gh codespace ports visibility 80:public -c "$CODESPACE_NAME"
+    echo "Herkese acik: https://$(env_oku DOMAIN)"
+    ;;
   ornek)   python3 ornek_veri.py ;;
   test)
     python3 -c 'import websockets' 2>/dev/null || hata "Once kurun: sudo apt install -y python3-websockets"
@@ -80,5 +87,5 @@ case "${1:-}" in
     docker volume rm campushub_campushub-db-data
     dc up -d --wait --wait-timeout 300
     ;;
-  *) sed -n '4,9p' "$(basename "$0")"; exit 1 ;;
+  *) sed -n '4,10p' "$(basename "$0")"; exit 1 ;;
 esac

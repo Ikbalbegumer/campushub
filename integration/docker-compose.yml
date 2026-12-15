@@ -75,12 +75,16 @@ services:
 
   # ---------------------------------------------------------------- Grup 5: AI (Python)
   ai-service:
-    build: https://github.com/kaderterik/campushub-ai-service.git#22893b91ce89a865ca4139657f1038aeb0a07bd8
+    # Grup 5'in kodu + float32 ayari (ai-service/Dockerfile'daki not)
+    build:
+      context: ./ai-service
+      additional_contexts:
+        upstream: https://github.com/kaderterik/campushub-ai-service.git#22893b91ce89a865ca4139657f1038aeb0a07bd8
     container_name: campushub-ai
     ports:
       - "8005:8005"
     environment:
-      # fake: model indirmeden hizli calisir. real: gercek model (ilk acilista indirilir, ~1 GB bellek).
+      # fake: model indirmeden hizli calisir. real: gercek model (ilk acilista indirilir, ~1,5 GB bellek).
       CLASSIFIER_BACKEND: ${AI_CLASSIFIER_BACKEND:-fake}
     volumes:
       - ai-model:/home/appuser   # indirilen model kalici olsun

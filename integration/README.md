@@ -2,7 +2,7 @@
 
 Bu klasör 6 grubun servisini **ortak bir PostgreSQL** ile tek komutla ayağa kaldırır (Görev 1 ve 5).
 Her grubun kodu **kendi GitHub reposundan**, `docker-compose.yml`'de yazan sabit commit'ten derlenir;
-kimsenin kodu kopyalanmaz. Auth, Club/Event ve Live Data için bu klasördeki `Dockerfile`'lar geçici düzeltme
+kimsenin kodu kopyalanmaz. Auth, Club/Event, AI ve Live Data için bu klasördeki `Dockerfile`'lar geçici düzeltme
 ekler. Yeni sürüme geçmek için commit'i değiştirip testi çalıştırın.
 
 | Servis | Grup | Port | Kaynak |
@@ -12,7 +12,7 @@ ekler. Yeni sürüme geçmek için commit'i değiştirip testi çalıştırın.
 | Auth | 2 | 8002 | `campushub-Authentication-Service/campushub-auth-service` (+ rol düzeltmesi) |
 | Club / Event | 3 | 8003 | `zeynep-baskurt/campushub-club-event-service` (+ PostgreSQL sürücüsü) |
 | Registration | 4 | 8004 | bu repo |
-| AI | 5 | 8005 | `kaderterik/campushub-ai-service` |
+| AI | 5 | 8005 | `kaderterik/campushub-ai-service` (+ float32 ayarı) |
 | Live Data | 6 | 8080 | veri seti: `Ikbalbegumer/campushub-live-data-service`, yayın kodu: `live-data-service/` |
 | Ortak PostgreSQL | 2, 3, 4 | – (dışarı açık değil) | `postgres:16-alpine` + `db/init/01-schemas.sh` |
 

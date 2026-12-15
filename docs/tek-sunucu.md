@@ -52,9 +52,10 @@ Demo için ücretsiz ve geçici bir seçenek. Codespace boşta kalınca durur; k
 
 1. Repoda **Code → Codespaces** ile `main`'den bir codespace açın.
 2. Terminalde: `cd integration && ./sunucu.sh kur && ./sunucu.sh ornek`
-3. **Ports** sekmesinde 80 numaralı portun görünürlüğünü **Public** yapın.
+3. Siteyi herkese açın: `./sunucu.sh ac` (veya **Ports** sekmesinde 80 numaralı portu **Public** yapın).
 
-Codespace durup yeniden açıldığında `./sunucu.sh kur` komutunu tekrar çalıştırın; veriler korunur.
+Codespace durup yeniden açıldığında servisler kendiliğinden başlar ve veriler korunur; sadece
+`./sunucu.sh ac` komutunu tekrar çalıştırın. `sifirla` komutundan sonra da aynısı gerekir.
 
 ## Günlük kullanım
 
@@ -72,6 +73,6 @@ Codespace durup yeniden açıldığında `./sunucu.sh kur` komutunu tekrar çal�
 
 ## Yapay zekâ modeli
 
-Sunucuda gerçek model çalışır: ilk kurulumda indirilir (birkaç dakika), sonra diskte kalır ve yaklaşık 1 GB
+Sunucuda gerçek model çalışır: ilk kurulumda indirilir (birkaç dakika), sonra diskte kalır ve yaklaşık 1,5 GB
 bellek kullanır. Bellek yetmezse `.env`'ye `AI_CLASSIFIER_BACKEND=fake` yazıp `./sunucu.sh kur` çalıştırın;
 o zaman her etkinlik aynı kategoriyi alır.

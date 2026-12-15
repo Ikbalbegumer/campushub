@@ -25,12 +25,13 @@ tarayıcı ──> Caddy (HTTPS) ─┬─> Web arayüzü
 | Live Data | 6 | Go | [Ikbalbegumer/campushub-live-data-service](https://github.com/Ikbalbegumer/campushub-live-data-service) |
 
 Diğer grupların kodu kurulum sırasında kendi repolarından, test edilmiş sabit bir sürümle derlenir.
-Servisler birlikte çalışsın diye üç yerde geçici düzeltme eklenir:
+Servisler birlikte çalışsın diye dört yerde geçici düzeltme eklenir:
 
 | Servis | Eklenen düzeltme |
 |---|---|
 | [Auth](integration/auth-service/Dockerfile) | Kayıtta `role` alanı yok sayılır; kimse kendini yönetici yapamaz |
 | [Club / Event](integration/club-event-service/Dockerfile) | PostgreSQL sürücüsü eklenir |
+| [AI](integration/ai-service/Dockerfile) | Model, işlemcide hızlı çalışan sayı biçimiyle (float32) açılır |
 | [Live Data](integration/live-data-service/Dockerfile) | Veri seti Grup 6'nın; yayın kodu web arayüzüyle uyumlu olacak şekilde bu repoda yazıldı |
 
 ## Çalıştırma
@@ -43,7 +44,7 @@ cd integration
 ./sunucu.sh ornek     # örnek kulüp ve etkinlikler
 ```
 
-Ports sekmesinde 80 numaralı portu **Public** yapın. Siteyi bu portun adresinden açın.
+Siteyi herkese açmak için `./sunucu.sh ac` çalıştırın; adresi ekrana yazar.
 
 **Kendi sunucunuzda veya bilgisayarınızda:**
 

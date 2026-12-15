@@ -1,19 +1,17 @@
 # CampusHub Entegrasyonu – Bütün Servisler Tek Sistemde
 
 Bu klasör 6 grubun servisini **ortak bir PostgreSQL** ile tek komutla ayağa kaldırır (Görev 1 ve 5).
-Her grubun kodu **kendi GitHub reposundan**, `docker-compose.yml`'de yazan sabit commit'ten derlenir;
-kimsenin kodu kopyalanmaz. Auth, Club/Event, AI ve Live Data için bu klasördeki `Dockerfile`'lar geçici düzeltme
-ekler. Yeni sürüme geçmek için commit'i değiştirip testi çalıştırın.
+Diğer grupların kodu [`../gruplar`](../gruplar/README.md) klasöründen derlenir.
 
 | Servis | Grup | Port | Kaynak |
 |---|---|---|---|
-| Web arayüzü | 1 | 3000 | `sarpyuksel/campushub-web-gateway` (`frontend/`) |
-| API Gateway | 1 | 8000 | `sarpyuksel/campushub-web-gateway` (`gateway/`) |
-| Auth | 2 | 8002 | `campushub-Authentication-Service/campushub-auth-service` (+ rol düzeltmesi) |
-| Club / Event | 3 | 8003 | `zeynep-baskurt/campushub-club-event-service` (+ PostgreSQL sürücüsü) |
+| Web arayüzü | 1 | 3000 | `gruplar/web-gateway/frontend` |
+| API Gateway | 1 | 8000 | `gruplar/web-gateway/gateway` |
+| Auth | 2 | 8002 | `gruplar/auth` |
+| Club / Event | 3 | 8003 | `gruplar/club-event` |
 | Registration | 4 | 8004 | bu repo |
-| AI | 5 | 8005 | `kaderterik/campushub-ai-service` (+ float32 ayarı) |
-| Live Data | 6 | 8080 | veri seti: `Ikbalbegumer/campushub-live-data-service`, yayın kodu: `live-data-service/` |
+| AI | 5 | 8005 | `gruplar/ai` |
+| Live Data | 6 | 8080 | `gruplar/live-data` |
 | Ortak PostgreSQL | 2, 3, 4 | – (dışarı açık değil) | `postgres:16-alpine` + `db/init/01-schemas.sh` |
 
 ## Çalıştırma
@@ -51,15 +49,6 @@ campushub (tek PostgreSQL veritabanı)
 - Kullanıcıların `search_path`'i kendi schema'sına ayarlı olduğu için servis kodlarında schema belirtmeye
   gerek yok: Grup 2 ve Grup 3 tablolarını otomatik olarak kendi schema'larında oluşturur.
 - Şifreler `.env`'den gelir, repoya yazılmaz.
-
-### Grupların yapması gereken değişiklikler
-
-| Grup | Değişiklik | Neden |
-|---|---|---|
-| 3 | `requirements.txt`'e `psycopg2-binary` ekleyin | Şu an PostgreSQL'e bağlanamıyor (`No module named 'psycopg2'`). Burada geçici olarak `club-event-service/Dockerfile` ekliyor. |
-| 3 | `DATABASE_URL` `postgres://` ile başlıyorsa `postgresql://` yapın | Render `postgres://` verir, SQLAlchemy 2 bunu kabul etmez. |
-| 2 | Değişiklik gerekmez | `SPRING_DATASOURCE_URL/USERNAME/PASSWORD` ortam değişkenleri yeterli. |
-| 4 | Değişiklik gerekmez | `DATABASE_URL` + `DB_SCHEMA=registration`. |
 
 ## Tek sunucuda internete açmak
 

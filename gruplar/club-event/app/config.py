@@ -16,6 +16,10 @@ class Settings(BaseSettings):
     ai_timeout_seconds: float = 5.0
     ai_enabled: bool = True
 
+    # Auth (Grup 2) ve Gateway (Grup 1) ile ayni anahtar. Verilirse kulup/etkinlik eklemek token ister;
+    # bos ise (lokal gelistirme) kontrol yapilmaz.
+    jwt_secret: str = ""
+
     # Gateway / web arayuzu icin izin verilen origin'ler (virgulle ayrilmis)
     cors_origins: str = "*"
 

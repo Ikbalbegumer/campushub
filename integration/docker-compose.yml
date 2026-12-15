@@ -1,8 +1,7 @@
 # CampusHub – bütün mikroservisler tek sistemde (Görev 5) + ortak veritabanı (Görev 1)
 #
-# Her grubun kodu kendi GitHub reposundan, test edilmis SABIT bir commit'ten derlenir (adresin
-# sonundaki #...). Yeni surume gecmek icin commit'i degistirip testi calistirin; kimsenin reposu
-# kopyalanmaz. Registration Service (Grup 4) bu reponun kendisinden derlenir.
+# Diger gruplarin kodu ../gruplar altindadir (kaynak repolar: ../gruplar/README.md). Registration Service
+# (Grup 4) bu reponun kokunden derlenir.
 #
 #   cd integration
 #   cp .env.example .env        # sifreleri doldurun
@@ -44,11 +43,7 @@ services:
 
   # ---------------------------------------------------------------- Grup 2: Auth (Java)
   auth-service:
-    # Grup 2'nin kodu + kayitta rol secmeyi engelleyen duzeltme (auth-service/Dockerfile'daki not)
-    build:
-      context: ./auth-service
-      additional_contexts:
-        upstream: https://github.com/campushub-Authentication-Service/campushub-auth-service.git#6f92f0ace896523f3bbb40ecb5e3e6a60d2188fe
+    build: ../gruplar/auth
     container_name: auth-container
     ports:
       - "8002:8002"
@@ -75,11 +70,7 @@ services:
 
   # ---------------------------------------------------------------- Grup 5: AI (Python)
   ai-service:
-    # Grup 5'in kodu + float32 ayari (ai-service/Dockerfile'daki not)
-    build:
-      context: ./ai-service
-      additional_contexts:
-        upstream: https://github.com/kaderterik/campushub-ai-service.git#22893b91ce89a865ca4139657f1038aeb0a07bd8
+    build: ../gruplar/ai
     container_name: campushub-ai
     ports:
       - "8005:8005"
@@ -91,12 +82,8 @@ services:
     restart: unless-stopped
 
   # ---------------------------------------------------------------- Grup 3: Club / Event (Python)
-  # Grup 3'un kodu + PostgreSQL surucusu (club-event-service/Dockerfile'daki not).
   club-event-service:
-    build:
-      context: ./club-event-service
-      additional_contexts:
-        upstream: https://github.com/zeynep-baskurt/campushub-club-event-service.git#5737b41c69dc8be4721de2fde93c251003e29424
+    build: ../gruplar/club-event
     container_name: campushub-club-event-service
     ports:
       - "8003:8003"
@@ -105,6 +92,8 @@ services:
       AI_SERVICE_URL: http://ai-service:8005
       AI_TIMEOUT_SECONDS: "8"   # Gateway'in 10 sn'lik sinirindan kisa olmali
       AI_ENABLED: "true"
+      # Gateway atlanarak eklenen kulup/etkinlikleri reddetmek icin token kontrolu
+      JWT_SECRET: ${JWT_SECRET}
       CORS_ORIGINS: "*"
     depends_on:
       central-db:
@@ -140,20 +129,19 @@ services:
 
   # ---------------------------------------------------------------- Grup 6: Live Data (Go)
   live-data-service:
-    # Grup 6'nin veri seti + arayuzle uyumlu yayin kodu (live-data-service/Dockerfile'daki not)
-    build:
-      context: ./live-data-service
-      additional_contexts:
-        upstream: https://github.com/Ikbalbegumer/campushub-live-data-service.git#afc21a6fbcd10c4f36703cf8a216e9007db0f07b
+    build: ../gruplar/live-data
     container_name: live-data-container
     ports:
       - "8080:8080"
+    environment:
+      # Canli paneldeki olaylar gercek etkinliklere eslensin
+      EVENT_SERVICE_URL: http://club-event-service:8003
     restart: unless-stopped
 
   # ---------------------------------------------------------------- Grup 1: API Gateway (Node)
   gateway:
     build:
-      context: https://github.com/sarpyuksel/campushub-web-gateway.git#ee53a9382d90a805fa0473352f628642c6426203
+      context: ../gruplar/web-gateway
       dockerfile: gateway/Dockerfile
     container_name: gateway-container
     ports:
@@ -184,7 +172,7 @@ services:
   # ---------------------------------------------------------------- Grup 1: Web arayuzu
   frontend:
     build:
-      context: https://github.com/sarpyuksel/campushub-web-gateway.git#ee53a9382d90a805fa0473352f628642c6426203:frontend
+      context: ../gruplar/web-gateway/frontend
       args:
         VITE_API_BASE_URL: http://localhost:8000
         VITE_WS_URL: ws://localhost:8080/ws

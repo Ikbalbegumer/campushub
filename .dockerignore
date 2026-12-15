@@ -12,3 +12,7 @@ docker-compose.yml
 Dockerfile
 .dockerignore
 **/*.exe
+
+gruplar/
+integration/
+docs/

@@ -14,16 +14,17 @@ const (
 
 // Streamer olaylari saniyede "rate" hizinda yayinlar. Durdurulmus baslar; izleyen yoksa veri harcamaz.
 type Streamer struct {
-	reader *Reader
-	hub    *Hub
+	reader  *Reader
+	hub     *Hub
+	catalog *Catalog
 
 	mu      sync.Mutex
 	running bool
 	rate    int
 }
 
-func NewStreamer(reader *Reader, hub *Hub) *Streamer {
-	return &Streamer{reader: reader, hub: hub, rate: DefaultRate}
+func NewStreamer(reader *Reader, hub *Hub, catalog *Catalog) *Streamer {
+	return &Streamer{reader: reader, hub: hub, catalog: catalog, rate: DefaultRate}
 }
 
 func (s *Streamer) Start(rate int) {
@@ -59,6 +60,8 @@ func (s *Streamer) Run() {
 			time.Sleep(time.Second)
 			continue
 		}
+		event = s.catalog.Adapt(event)
+		event.Timestamp = time.Now().UTC().Format(time.RFC3339) // olay su an oluyormus gibi oynatilir
 		message, err := json.Marshal(event)
 		if err != nil {
 			log.Printf("Olay JSON'a cevrilemedi: %v", err)

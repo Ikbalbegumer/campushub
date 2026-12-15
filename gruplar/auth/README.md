@@ -122,7 +122,7 @@ Servisin yapılandırılması için aşağıdaki ortam değişkenleri kullanıl�
 | `DB_URL` | PostgreSQL bağlantı adresi |
 | `DB_USER` | Veritabanı kullanıcı adı |
 | `DB_PASSWORD` | Veritabanı parolası |
-| `JWT_SECRET` | JWT imzalama anahtarı |
+| `JWT_SECRET` | JWT imzalama anahtarı, zorunlu. En az 64 karakter (HS512) |
 | `JWT_EXPIRATION` | JWT geçerlilik süresi |
 
 Örnek yapılandırma:
@@ -132,7 +132,7 @@ SERVER_PORT=8002
 DB_URL=jdbc:postgresql://localhost:5432/auth_db
 DB_USER=postgres
 DB_PASSWORD=your_password
-JWT_SECRET=your_secret_key
+JWT_SECRET=en_az_64_karakterlik_rastgele_bir_deger
 JWT_EXPIRATION=86400000
 ```
 
@@ -242,7 +242,8 @@ Bu endpoint özellikle API Gateway ve diğer mikroservisler tarafından kullanı
 
 **GET** `/users/{id}`
 
-Belirtilen kullanıcıya ait profil bilgilerini getirir.
+Belirtilen kullanıcıya ait profil bilgilerini getirir. `Authorization: Bearer <JWT_TOKEN>` ister; kullanıcı
+yalnızca kendi bilgisini, `SYSTEM_ADMIN` herkesinkini görebilir.
 
 Örnek:
 
@@ -262,6 +263,8 @@ Başarılı Yanıt – `200 OK`:
 ```
 
 Olası Hatalar:
+- `401 Unauthorized`: Token yok veya geçersiz.
+- `403 Forbidden`: Başka bir kullanıcının bilgisi istendi.
 - `404 Not Found`: Kullanıcı bulunamadı.
 
 Bu endpoint özellikle Registration Service (Grup 4) tarafından kullanıcı bilgilerine erişmek için kullanılabilir.
@@ -336,9 +339,7 @@ Serviste birim ve entegrasyon testleri bulunmaktadır.
 
 Test altyapısında:
 - H2 bellek içi test veritabanı kullanılır.
-- AuthService birim testleri çalıştırılır.
-- MockMvc ile HTTP entegrasyon testleri gerçekleştirilir.
-- Toplam 15 test bulunmaktadır.
+- MockMvc ile HTTP entegrasyon testleri gerçekleştirilir (`AuthApiTests`): kayıt, giriş, rol, yetki, hatalı girdi.
 
 Testleri çalıştırmak için:
 

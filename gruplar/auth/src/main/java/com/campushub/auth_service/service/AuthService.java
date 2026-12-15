@@ -4,9 +4,11 @@ import com.campushub.auth_service.dto.LoginResponse;
 import com.campushub.auth_service.dto.RegisterRequest;
 import com.campushub.auth_service.dto.RegisterResponse;
 import com.campushub.auth_service.exception.ApiException;
+import com.campushub.auth_service.model.Role;
 import com.campushub.auth_service.model.User;
 import com.campushub.auth_service.repository.UserRepository;
 import com.campushub.auth_service.security.JwtService;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -35,10 +37,16 @@ public class AuthService {
                 request.getName(),
                 request.getEmail(),
                 passwordEncoder.encode(request.getPassword()),
-                request.getRole()
+                Role.STUDENT // rol istekten alınmaz: yoksa herkes kendini SYSTEM_ADMIN yapabilir
         );
 
-        User savedUser = userRepository.save(user);
+        User savedUser;
+        try {
+            savedUser = userRepository.save(user);
+        } catch (DataIntegrityViolationException e) {
+            // Aynı e-posta ile aynı anda gelen iki istekten ikincisi
+            throw new ApiException(HttpStatus.CONFLICT, "USER_ALREADY_EXISTS", "Email is already registered.");
+        }
         return new RegisterResponse(savedUser.getId(), savedUser.getName(), savedUser.getEmail());
     }
 

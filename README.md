@@ -17,22 +17,15 @@ tarayıcı ──> Caddy (HTTPS) ─┬─> Web arayüzü
 
 | Servis | Grup | Dil | Kaynak |
 |---|---|---|---|
-| Web arayüzü ve API Gateway | 1 | JavaScript / TypeScript | [sarpyuksel/campushub-web-gateway](https://github.com/sarpyuksel/campushub-web-gateway) |
-| Auth | 2 | Java | [campushub-auth-service](https://github.com/campushub-Authentication-Service/campushub-auth-service) |
-| Club / Event | 3 | Python | [zeynep-baskurt/campushub-club-event-service](https://github.com/zeynep-baskurt/campushub-club-event-service) |
+| [Web arayüzü ve API Gateway](gruplar/web-gateway) | 1 | JavaScript / TypeScript | [sarpyuksel/campushub-web-gateway](https://github.com/sarpyuksel/campushub-web-gateway) |
+| [Auth](gruplar/auth) | 2 | Java | [campushub-auth-service](https://github.com/campushub-Authentication-Service/campushub-auth-service) |
+| [Club / Event](gruplar/club-event) | 3 | Python | [zeynep-baskurt/campushub-club-event-service](https://github.com/zeynep-baskurt/campushub-club-event-service) |
 | Registration | 4 | C# | bu repo ([doküman](docs/registration-service.md)) |
-| AI sınıflandırma | 5 | Python | [kaderterik/campushub-ai-service](https://github.com/kaderterik/campushub-ai-service) |
-| Live Data | 6 | Go | [Ikbalbegumer/campushub-live-data-service](https://github.com/Ikbalbegumer/campushub-live-data-service) |
+| [AI sınıflandırma](gruplar/ai) | 5 | Python | [kaderterik/campushub-ai-service](https://github.com/kaderterik/campushub-ai-service) |
+| [Live Data](gruplar/live-data) | 6 | Go | [Ikbalbegumer/campushub-live-data-service](https://github.com/Ikbalbegumer/campushub-live-data-service) |
 
-Diğer grupların kodu kurulum sırasında kendi repolarından, test edilmiş sabit bir sürümle derlenir.
-Servisler birlikte çalışsın diye dört yerde geçici düzeltme eklenir:
-
-| Servis | Eklenen düzeltme |
-|---|---|
-| [Auth](integration/auth-service/Dockerfile) | Kayıtta `role` alanı yok sayılır; kimse kendini yönetici yapamaz |
-| [Club / Event](integration/club-event-service/Dockerfile) | PostgreSQL sürücüsü eklenir |
-| [AI](integration/ai-service/Dockerfile) | Model, işlemcide hızlı çalışan sayı biçimiyle (float32) açılır |
-| [Live Data](integration/live-data-service/Dockerfile) | Veri seti Grup 6'nın; yayın kodu web arayüzüyle uyumlu olacak şekilde bu repoda yazıldı |
+Diğer grupların kodu [gruplar/](gruplar/README.md) klasöründedir. Kaynak repolar, alınan sürümler ve burada yapılan
+değişiklikler orada yazılıdır. Grup 4'ün teknik raporu: [docs/teknik-rapor.md](docs/teknik-rapor.md) (taslak)
 
 ## Çalıştırma
 
@@ -55,13 +48,14 @@ Siteyi herkese açmak için `./sunucu.sh ac` çalıştırın; adresi ekrana yaza
 
 Her değişiklikte GitHub Actions şunları çalıştırır:
 
-- **CI:** Registration Service testleri (PostgreSQL dahil)
+- **CI:** altı servisin kendi testleri
 - **Entegrasyon:** bütün sistemi kurar; kayıt, giriş, etkinlik, kontenjan, iptal, veritabanı yalıtımı ve
   güvenlik kontrollerini yapar
 
 ## Bilinen eksikler
 
 - Giriş yapan her kullanıcı kulüp ve etkinlik ekleyebilir; rol kontrolü yoktur.
+- Canlı paneldeki hareketler hazır veri setinden oynatılan bir simülasyondur.
 - Canlı akış ortaktır: bir kullanıcı durdurursa herkeste durur.
 - Canlı veri setinde `CANCEL` olayı yoktur, paneldeki "İptal" sayacı 0 kalır.
 - Demo sistemidir; gerçek şifre ve kişisel bilgi girmeyin.

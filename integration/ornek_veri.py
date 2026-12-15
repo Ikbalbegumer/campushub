@@ -48,7 +48,7 @@ def main():
     email = f"ornek-veri-{secrets.token_hex(4)}@campushub.test"
     sifre = secrets.token_urlsafe(24)
     istek("POST", "/api/auth/register",
-          {"name": "Ornek Veri", "email": email, "password": sifre, "role": "STUDENT"})
+          {"name": "Ornek Veri", "email": email, "password": sifre})
     token = istek("POST", "/api/auth/login", {"email": email, "password": sifre})["token"]
 
     bugun = datetime.now().replace(hour=18, minute=0, second=0, microsecond=0)

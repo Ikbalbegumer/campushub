@@ -1,21 +1,15 @@
-# Go resmi imajını temel al
-FROM golang:latest
-
-# Çalışma dizinini ayarla
-WORKDIR /app
-
-# Bağımlılık dosyalarını kopyala
+FROM golang:alpine AS build
+WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
+COPY cmd ./cmd
+COPY internal ./internal
+RUN CGO_ENABLED=0 go build -o /live-data ./cmd
 
-# Tüm proje dosyalarını içeri aktar
-COPY . .
-
-# Go uygulamasını derle
-RUN go build -o main cmd/main.go
-
-# Sunucunun çalışacağı portu belirt
+FROM alpine:3
+WORKDIR /app
+COPY data/events_converted.csv ./data/events_converted.csv
+COPY --from=build /live-data ./live-data
+USER nobody
 EXPOSE 8080
-
-# Konteyner ayağa kalkınca çalışacak komut
-CMD ["./main"]
+CMD ["./live-data"]

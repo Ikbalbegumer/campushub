@@ -7,6 +7,7 @@ from app.clients.ai_client import AIClient
 from app.database import get_db
 from app.dependencies import get_ai_client
 from app.schemas.schemas import EventCreate, EventResponse
+from app.security import require_user
 from app.services.service import EventService
 
 router = APIRouter(prefix="/events", tags=["Events"])
@@ -15,9 +16,11 @@ router = APIRouter(prefix="/events", tags=["Events"])
 @router.post(
     "",
     response_model=EventResponse,
+    dependencies=[Depends(require_user)],
     status_code=status.HTTP_201_CREATED,
     responses={
         400: {"description": "Invalid input (VALIDATION_ERROR)"},
+        401: {"description": "Missing or invalid token (UNAUTHORIZED)"},
         404: {"description": "Club not found (CLUB_NOT_FOUND)"},
     },
     summary="Create an event (category is assigned by the AI Service)",

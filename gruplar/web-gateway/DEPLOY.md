@@ -42,7 +42,7 @@ Değişkenler repo kökündeki `.env` dosyasından okunur. `.env` dosyası GitHu
 
 | `JWT\_SECRET` | JWT imza anahtarı. Grup 2 ile ortak belirlenir, gerçek değer repoya yazılmaz |
 
-| `JWT\_ALGORITHM` | `HS256` |
+| `JWT\_ALGORITHM` | `HS512` |
 
 | `AUTH\_URL` | Auth servisinin adresi |
 

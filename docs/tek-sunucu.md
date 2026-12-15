@@ -1,7 +1,7 @@
 # Bütün CampusHub'ı tek sunucuya kurma
 
 6 grubun servisi ve ortak PostgreSQL tek bir Ubuntu sunucusunda, tek HTTPS adresi altında çalışır.
-Her grubun kodu kendi GitHub reposundan, `integration/docker-compose.yml`'de yazan sabit commit'ten derlenir.
+Bütün servislerin kodu bu repodadır (`gruplar/` ve kök klasör).
 
 ```
 internet ──443──> Caddy ─┬─ /api, /docs, /health ─> Gateway ─> Auth, Club/Event, Registration, Live Data

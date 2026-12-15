@@ -22,7 +22,7 @@ class ClubRepository:
 
     @staticmethod
     def get_all_clubs(db: Session, skip: int = 0, limit: int = 100) -> list[Club]:
-        return db.query(Club).offset(skip).limit(limit).all()
+        return db.query(Club).order_by(Club.id).offset(skip).limit(limit).all()
 
     @staticmethod
     def get_club_by_id(db: Session, club_id: int) -> Club | None:

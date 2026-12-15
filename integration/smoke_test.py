@@ -36,7 +36,7 @@ AI = os.getenv("AI_URL", "http://localhost:8005")
 LIVE = os.getenv("LIVE_URL", "http://localhost:8080")
 LIVE_WS = LIVE.replace("http", "ws", 1) + "/ws"
 DB_CONTAINER = os.getenv("DB_CONTAINER", "campushub-db")
-# Grup 2'nin GitHub'daki application.properties ve docker-compose.yml dosyalarinda acikca yazan anahtar
+# Grup 2'nin kendi GitHub reposunda acikca yazan eski varsayilan anahtar
 AUTH_PUBLIC_DEFAULT_SECRET = "CampusHubSuperSecretKeyForJwtAuthentication2026MustBeLongEnough"
 
 failures = []
@@ -240,9 +240,7 @@ def section_flow():
     check("Dogrudan Registration'a baskasi adina kayit -> 403", s == 403, f"gelen {s} {raw[:100]}")
     s, j, raw, _ = http("POST", f"{EVENT}/events", {"clubId": club_id, "title": "Gateway'siz etkinlik",
                         "startTime": "2026-12-21T10:00:00", "capacity": 5})
-    if s == 201:
-        finding("yuksek", "Club/Event Service'e Gateway atlanarak tokensiz etkinlik eklenebiliyor "
-                          "(POST /events, POST /clubs kimlik kontrolu yapmiyor).")
+    check("Dogrudan Club/Event'e tokensiz etkinlik eklenemiyor -> 401", s == 401, f"gelen {s}")
 
     return {"token_a": token_a, "user_a": user_a, "user_b": user_b, "email_a": email_a}
 
@@ -310,8 +308,6 @@ def section_auth_security(ctx):
         "iat": int(time.time()), "exp": int(time.time()) + 3600}, alg="HS384")
     s, _, _, _ = http("GET", f"{GATEWAY}/api/registrations?userId=1", token=forged)
     check("GitHub'daki varsayilan anahtarla uretilen sahte token bu kurulumda REDDEDILIYOR", s == 401, f"gelen {s}")
-    finding("kritik", "Grup 2'nin JWT anahtari application.properties ve docker-compose.yml'de acikca duruyor. "
-                      "Sunucu JWT_SECRET verilmeden ya da bu degerle calisirsa herkes SYSTEM_ADMIN token'i uretebilir.")
 
     # Kayit sirasinda rol secilebiliyor mu?
     s_reg, s_login, token_admin, admin_id, _ = new_user("rol-yukseltme", role="SYSTEM_ADMIN")
@@ -319,19 +315,12 @@ def section_auth_security(ctx):
     if token_admin:
         role = jwt_parts(token_admin)[1].get("role")
     check("Kayitta rol secilemiyor (role: SYSTEM_ADMIN gonderen STUDENT oluyor)", role == "STUDENT", f"rol: {role}")
-    if role == "SYSTEM_ADMIN":
-        s, j, raw, _ = http("GET", f"{GATEWAY}/api/registrations?userId={ctx['user_a'] if ctx else 1}", token=token_admin)
-        finding("kritik", "POST /auth/register govdesindeki \"role\" alani kabul ediliyor: herkes kendini "
-                          f"SYSTEM_ADMIN yapabiliyor (bu hesapla baska kullanicinin kayitlari okundu: HTTP {s}).")
 
     s, j, raw, _ = http("GET", f"{AUTH}/users/1")
-    if s == 200 and "email" in raw:
-        finding("yuksek", "Auth'ta GET /users/{id} token istemiyor: Auth'un adresini bilen herkes id sirasiyla "
-                          "butun kullanicilarin e-posta ve rollerini toplayabilir.")
+    check("Auth'ta GET /users/{id} token istiyor -> 401", s == 401, f"gelen {s}")
     s, _, _, _ = http("POST", f"{AUTH}/auth/register",
                       {"name": "Zayif", "email": f"zayif.{RUN}@campushub.test", "password": "1234"})
-    if s == 201:
-        finding("orta", "4 karakterlik sifre ('1234') kabul ediliyor.")
+    check("4 karakterlik sifre reddediliyor -> 400", s == 400, f"gelen {s}")
     codes = [http("POST", f"{AUTH}/auth/login", {"email": email, "password": f"yanlis{i}"})[0] for i in range(8)]
     if all(c == 401 for c in codes):
         finding("orta", "Giris denemelerinde sinir yok: 8 yanlis sifre denemesinin hepsi 401, engelleme yok.")
@@ -376,11 +365,15 @@ def section_live_data(token):
         return
 
     try:
+        time.sleep(6)  # Live Data etkinlik listesini 5 sn'de bir yeniler
         msg = asyncio.run(ws_receive(LIVE_WS, origin="https://kotu-niyetli-site.example"))
         data = _json(msg) or {}
         check("Canli olaylar arayuzun bekledigi alanlarla geliyor (/ws)",
               set(data) == {"timestamp", "userId", "eventId", "action"} and isinstance(data["userId"], int), msg[:160])
         info(f"Ornek mesaj: {msg[:160]}")
+        _, events, _, _ = http("GET", f"{GATEWAY}/api/events")
+        check("Canli olaylar gercek etkinliklere esleniyor",
+              data.get("eventId") in [e["id"] for e in events or []], msg[:160])
         finding("orta", "/ws baglantisi token istemiyor ve her Origin'i kabul ediyor (CheckOrigin: true): "
                         "herhangi bir site canli akisa baglanabilir.")
         if any(k in msg.lower() for k in ("password", "sifre", "token", "email")):

@@ -1,3 +1,4 @@
 # Windows'da klonlaninca da LF kalsin; CRLF olursa Linux container'larinda calismaz
 *.sh text eol=lf
 Caddyfile text eol=lf
+mvnw text eol=lf

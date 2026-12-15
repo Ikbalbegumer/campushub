@@ -57,6 +57,8 @@ class MDeBERTaClassifier:
                 model=MODEL_ID,
                 revision=MODEL_REVISION,
                 device=-1,
+                # Model float16 kayitli; float16 cogu CPU'da cok yavas (olculen: ~9 sn, float32: ~1,5 sn)
+                dtype="float32",
             )
         except Exception as exc:
             raise ModelUnavailableError("mDeBERTa model could not be loaded") from exc

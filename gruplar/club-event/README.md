@@ -45,10 +45,11 @@ Testler gercek AI servisine ihtiyac duymaz; AI sahte bir client ile taklit edili
 | Degisken | Varsayilan | Aciklama |
 |---|---|---|
 | `APP_PORT` | `8003` | Servis portu |
-| `DATABASE_URL` | `sqlite:///./campushub_events.db` | Veritabani baglantisi |
+| `DATABASE_URL` | `sqlite:///./campushub_events.db` | Veritabani baglantisi (SQLite veya PostgreSQL) |
 | `AI_SERVICE_URL` | `http://ai-service:8005` | AI Inference Service adresi |
 | `AI_TIMEOUT_SECONDS` | `5` | AI cagrisi icin zaman asimi |
 | `AI_ENABLED` | `true` | `false` ise AI hic cagrilmaz |
+| `JWT_SECRET` | boş | Auth ve Gateway ile aynı anahtar. Verilirse `POST` istekleri geçerli token ister |
 | `CORS_ORIGINS` | `*` | Izin verilen origin'ler (virgulle) |
 
 ## Endpoint'ler
@@ -57,11 +58,11 @@ Testler gercek AI servisine ihtiyac duymaz; AI sahte bir client ile taklit edili
 |---|---|---|
 | GET | `/health` | Servis durumu |
 | GET | `/health/dependencies` | AI servisinin durumu |
-| POST | `/clubs` | Kulup olustur |
+| POST | `/clubs` | Kulup olustur (token ister) |
 | GET | `/clubs` | Kulupleri listele |
 | GET | `/clubs/{id}` | Kulup detayi |
 | GET | `/clubs/{id}/events` | Kulubun etkinlikleri |
-| POST | `/events` | Etkinlik olustur (AI ile kategorize edilir) |
+| POST | `/events` | Etkinlik olustur (token ister, AI ile kategorize edilir) |
 | GET | `/events` | Etkinlikleri listele (`clubId`, `category` filtreleri) |
 | GET | `/events/{id}` | Etkinlik detayi (Registration Service kullanir) |
 
@@ -74,6 +75,7 @@ app/
   main.py            -> uygulamayi kurar (config, AI client, CORS, hata handler'lari, router'lar)
   config.py          -> environment variable'lar
   errors.py          -> ortak hata formati
+  security.py        -> JWT kontrolu
   clients/ai_client.py -> AI Service ile iletisim (timeout + fallback)
   routers/           -> HTTP katmani
   services/          -> is mantigi

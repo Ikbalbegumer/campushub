@@ -10,8 +10,7 @@ RUN ./mvnw package -DskipTests -B
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-
-EXPOSE 8082
 COPY --from=build /app/target/*.jar app.jar
-
+USER nobody
+EXPOSE 8002
 ENTRYPOINT ["java", "-jar", "app.jar"]

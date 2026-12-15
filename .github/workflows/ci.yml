@@ -54,3 +54,57 @@ jobs:
         with:
           name: openapi
           path: openapi.json
+
+  # ---- Diger gruplarin servisleri (gruplar/) ----
+  auth:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: gruplar/auth } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21, cache: maven }
+      - run: sh mvnw -B -ntp test
+
+  club-event:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: gruplar/club-event } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: gruplar/club-event/requirements.txt }
+      - run: pip install -q -r requirements.txt
+      - run: python -m pytest -q
+
+  ai:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: gruplar/ai } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: gruplar/ai/requirements.txt }
+      - run: pip install -q --extra-index-url https://download.pytorch.org/whl/cpu -r requirements.txt
+      - run: python -m pytest -q
+
+  live-data:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: gruplar/live-data } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: gruplar/live-data/go.mod, cache-dependency-path: gruplar/live-data/go.sum }
+      - run: go vet ./...
+      - run: go test -race ./cmd/... ./internal/...
+
+  web-gateway:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: gruplar/web-gateway } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 24 }
+      - name: Gateway
+        run: cd gateway && npm ci && npm test && npm run build
+      - name: Sahte servisler
+        run: cd mock-services && npm ci && npm test
+      - name: Web arayuzu
+        run: cd frontend && npm ci && npm run lint && npm run build

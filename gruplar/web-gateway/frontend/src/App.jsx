@@ -122,6 +122,8 @@ export default function App() {
     eventsPerSec: 0,
   });
   const [liveEvents, setLiveEvents] = useState([]);
+  // Etkinlik id -> { total, REGISTER }: "En çok ilgi gören etkinlikler" listesi icin
+  const [eventInterest, setEventInterest] = useState({});
 
   function navigateTo(nextView) {
     if (!isAuthenticated) {
@@ -339,6 +341,17 @@ export default function App() {
           eventsPerSec: rateNow,
         }));
 
+        setEventInterest((prev) => {
+          const old = prev[msg.eventId] || { total: 0, REGISTER: 0 };
+          return {
+            ...prev,
+            [msg.eventId]: {
+              total: old.total + 1,
+              REGISTER: old.REGISTER + (msg.action === 'REGISTER' ? 1 : 0),
+            },
+          };
+        });
+
         setLiveEvents((prev) => [
           {
             id: `${now}-${Math.random().toString(36).slice(2, 7)}`,
@@ -407,6 +420,7 @@ export default function App() {
       eventsPerSec: 0,
     });
     setLiveEvents([]);
+    setEventInterest({});
   }
 
   useEffect(() => {
@@ -623,9 +637,8 @@ export default function App() {
                   style={effectiveView === 'dashboard' ? styles.navActiveBtn : styles.navBtn}
                   onClick={() => {
                     navigateTo('dashboard');
-                    if (events.length === 0) {
-                      api.listEvents().then(setEvents).catch(() => {});
-                    }
+                    // Yeni eklenen etkinliklerin adi da gorunsun; kulup filtresi acik kalmis olabilir
+                    api.listEvents().then(setEvents).catch(() => {});
                   }}
                 >
                   Canlı Dashboard
@@ -719,6 +732,7 @@ export default function App() {
         {/* 4. CANLI DASHBOARD */}
         {effectiveView === 'dashboard' && (
           <LiveDashboard
+            eventInterest={eventInterest}
             getEventTitle={getEventTitle}
             handleResetLiveStats={handleResetLiveStats}
             handleStartLiveStream={handleStartLiveStream}

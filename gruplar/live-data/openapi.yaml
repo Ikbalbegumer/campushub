@@ -1,0 +1,75 @@
+openapi: 3.0.3
+info:
+  title: CampusHub Live Data Service
+  version: 1.0.0
+  description: |
+    Olaylar `GET /ws` WebSocket adresinden yayınlanır. Her mesaj bir LiveEvent nesnesidir.
+servers:
+  - url: http://localhost:8080
+paths:
+  /health:
+    get:
+      summary: Servis durumu
+      responses:
+        "200":
+          description: Servis ayakta
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  service: { type: string, example: live-data-service }
+                  status: { type: string, example: UP }
+                  version: { type: string, example: 1.0.0 }
+  /stream/start:
+    post:
+      summary: Canlı akışı başlat
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                rate: { type: integer, minimum: 1, maximum: 200, default: 25, description: Saniyedeki olay sayısı }
+      responses:
+        "200": { $ref: "#/components/responses/StreamState" }
+        "400":
+          description: Geçersiz hız
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  error: { type: string, example: VALIDATION_ERROR }
+                  message: { type: string }
+  /stream/stop:
+    post:
+      summary: Canlı akışı durdur
+      responses:
+        "200": { $ref: "#/components/responses/StreamState" }
+  /ws:
+    get:
+      summary: WebSocket bağlantısı (mesajlar LiveEvent biçimindedir)
+      responses:
+        "101": { description: WebSocket'e geçildi }
+components:
+  responses:
+    StreamState:
+      description: Akışın durumu
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              streaming: { type: boolean }
+              rate: { type: integer }
+  schemas:
+    LiveEvent:
+      type: object
+      required: [timestamp, userId, eventId, action]
+      properties:
+        timestamp: { type: string, format: date-time }
+        userId: { type: integer }
+        eventId: { type: integer }
+        action: { type: string, enum: [VIEW, CLICK, REGISTER, CANCEL] }

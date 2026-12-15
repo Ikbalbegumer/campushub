@@ -71,7 +71,7 @@
     <div class="filter-container">
         <button class="filter-btn active" onclick="setFilter('ALL', this)">Tümü</button>
         <button class="filter-btn" onclick="setFilter('VIEW', this)">Sadece VIEW</button>
-        <button class="filter-btn" onclick="setFilter('PURCHASE', this)">Sadece PURCHASE</button>
+        <button class="filter-btn" onclick="setFilter('REGISTER', this)">Sadece REGISTER</button>
     </div>
 
     <div id="akim"></div>
@@ -97,18 +97,18 @@
             
             // İstatistikleri güncelle
             totalEvents++;
-            uniqueUsers.add(veri.UserID);
+            uniqueUsers.add(veri.userId);
             totalCountEl.textContent = totalEvents;
             userCountEl.textContent = uniqueUsers.size;
 
             // Filtre kontrolü
-            if (currentFilter !== 'ALL' && veri.Action !== currentFilter) {
+            if (currentFilter !== 'ALL' && veri.action !== currentFilter) {
                 return; // Eğer seçilen filtreye uymuyorsa ekrana basma
             }
             
             const satir = document.createElement("div");
             satir.className = "satir";
-            satir.textContent = `⚡ [CANLI] Kullanıcı ID: ${veri.UserID} | Ürün ID: ${veri.EventID} | İşlem: ${veri.Action}`;
+            satir.textContent = `⚡ [CANLI] Kullanıcı ID: ${veri.userId} | Etkinlik ID: ${veri.eventId} | İşlem: ${veri.action}`;
             
             akimDiv.appendChild(satir);
             akimDiv.scrollTop = akimDiv.scrollHeight;

@@ -71,6 +71,7 @@ def test_load_once_on_cpu_with_pinned_revision(fake_hf):
                 "model": MODEL_ID,
                 "revision": MODEL_REVISION,
                 "device": -1,
+                "dtype": "float32",
             },
         )
     ]

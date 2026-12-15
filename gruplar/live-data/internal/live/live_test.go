@@ -1,6 +1,7 @@
 package live
 
 import (
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"strings"
@@ -36,7 +37,7 @@ func TestReaderWithoutValidRows(t *testing.T) {
 
 func TestStreamStartStop(t *testing.T) {
 	hub := NewHub()
-	streamer := NewStreamer(NewReader(strings.NewReader(sample)), hub)
+	streamer := NewStreamer(NewReader(strings.NewReader(sample)), hub, &Catalog{})
 	go streamer.Run()
 	server := httptest.NewServer(Routes(hub, streamer))
 	defer server.Close()
@@ -67,9 +68,15 @@ func TestStreamStartStop(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := `{"timestamp":"2019-10-01T00:00:00Z","userId":541312140,"eventId":44600062,"action":"VIEW"}`
-	if string(message) != want {
-		t.Fatalf("mesaj %s, beklenen %s", message, want)
+	var got map[string]any
+	if err := json.Unmarshal(message, &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 4 || got["userId"] != 141.0 || got["eventId"] != 44600062.0 || got["action"] != "VIEW" {
+		t.Fatalf("beklenmeyen mesaj: %s", message)
+	}
+	if _, err := time.Parse(time.RFC3339, got["timestamp"].(string)); err != nil {
+		t.Fatal(err)
 	}
 
 	post("/stream/stop", "", http.StatusOK)

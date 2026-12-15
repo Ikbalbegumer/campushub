@@ -25,7 +25,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: postgres
       SPRING_DATASOURCE_DRIVER_CLASS_NAME: org.postgresql.Driver
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
-      JWT_SECRET: CampusHubSuperSecretKeyForJwtAuthentication2026MustBeLongEnough
+      JWT_SECRET: ${JWT_SECRET:?.env dosyasinda JWT_SECRET yok}
       JWT_EXPIRATION: 86400000
     depends_on:
       - auth-db

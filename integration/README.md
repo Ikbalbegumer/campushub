@@ -1,7 +1,8 @@
 # CampusHub Entegrasyonu – Bütün Servisler Tek Sistemde
 
 Bu klasör 6 grubun servisini **ortak bir PostgreSQL** ile tek komutla ayağa kaldırır (Görev 1 ve 5).
-Her grubun kodu **kendi GitHub reposunun `main` branch'inden** derlenir; kimsenin kodu kopyalanmaz.
+Her grubun kodu **kendi GitHub reposundan**, `docker-compose.yml`'de yazan sabit commit'ten derlenir;
+kimsenin kodu kopyalanmaz. Yeni sürüme geçmek için commit'i değiştirip testi çalıştırın.
 
 | Servis | Grup | Port | Kaynak |
 |---|---|---|---|

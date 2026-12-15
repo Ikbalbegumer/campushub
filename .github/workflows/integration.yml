@@ -1,11 +1,16 @@
 # Butun CampusHub servislerini (6 grup) ortak PostgreSQL ile tek sistemde ayaga kaldirir
-# ve uctan uca test eder. Her grubun kodu kendi GitHub reposunun main branch'inden derlenir.
+# ve uctan uca test eder. Her grubun kodu docker-compose.yml'deki sabit commit'ten derlenir.
 #
 # Calistirmak icin: Actions > "Entegrasyon (tum servisler)" > Run workflow
 name: Entegrasyon (tum servisler)
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "integration/**"
+      - ".github/workflows/integration.yml"
   pull_request:
     paths:
       - "integration/**"

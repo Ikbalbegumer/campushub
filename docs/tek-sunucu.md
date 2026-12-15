@@ -1,7 +1,7 @@
 # Bütün CampusHub'ı tek sunucuya kurma
 
 6 grubun servisi ve ortak PostgreSQL tek bir Ubuntu sunucusunda, tek HTTPS adresi altında çalışır.
-Her grubun kodu kendi GitHub reposunun `main` branch'inden derlenir.
+Her grubun kodu kendi GitHub reposundan, `integration/docker-compose.yml`'de yazan sabit commit'ten derlenir.
 
 ```
 internet ──443──> Caddy ─┬─ /api, /docs, /health ─> Gateway ─> Auth, Club/Event, Registration, Live Data
@@ -37,13 +37,11 @@ echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
 ## 3. Sistemi kurun
 
 ```bash
-git clone https://github.com/emirruzunn/Registration_Service.git
-cd Registration_Service/integration
+git clone https://github.com/oguzaliozel/campushub.git
+cd campushub/integration
 ./sunucu.sh kur ALAN_ADINIZ       # https:// yazmadan
 ./sunucu.sh ornek                 # örnek kulüp ve etkinlikler
 ```
-
-Bu dosyalar `main`'e birleşmeden kurulum yapılacaksa klonladıktan sonra `git switch oguz/tek-sunucu` çalıştırın.
 
 Şifreler ve `JWT_SECRET` ilk kurulumda rastgele üretilir, sunucudaki `integration/.env` dosyasında durur.
 Bu dosyayı paylaşmayın.
@@ -52,7 +50,7 @@ Bu dosyayı paylaşmayın.
 
 Demo için ücretsiz ve geçici bir seçenek. Codespace boşta kalınca durur; kalıcı bir sunucu değildir.
 
-1. Repoda **Code → Codespaces** ile bu branch'ten bir codespace açın.
+1. Repoda **Code → Codespaces** ile `main`'den bir codespace açın.
 2. Terminalde: `cd integration && ./sunucu.sh kur && ./sunucu.sh ornek`
 3. **Ports** sekmesinde 80 numaralı portun görünürlüğünü **Public** yapın.
 
@@ -64,7 +62,7 @@ Codespace durup yeniden açıldığında `./sunucu.sh kur` komutunu tekrar çal�
 |---|---|
 | `./sunucu.sh durum` | Servislerin durumu |
 | `./sunucu.sh log gateway` | Bir servisin son logları (`auth-service`, `club-event-service`, `registration-service`, `ai-service`, `live-data-service`, `frontend`, `caddy`) |
-| `./sunucu.sh kur` | Grupların `main`'indeki yeni kodu alıp günceller; veriler korunur |
+| `./sunucu.sh kur` | Sistemi yeniden derleyip günceller; veriler korunur |
 | `./sunucu.sh test` | Uçtan uca test. Test kullanıcıları bırakır; demodan önce `sifirla` ve `ornek` çalıştırın |
 | `./sunucu.sh sifirla` | Veritabanını **siler**, sistemi boş başlatır |
 

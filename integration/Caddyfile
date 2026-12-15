@@ -2,7 +2,8 @@
 #   /api/*, /docs*, /health -> Gateway (G1)
 #   /ws                     -> Live Data (G6)
 #   digerleri               -> Web arayuzu (G1)
-{$DOMAIN} {
+# SITE normalde alan adidir (Caddy sertifika alir). Codespaces'te ":80": HTTPS'i GitHub saglar.
+{$SITE} {
 	encode gzip
 
 	@gateway path /api/* /docs /docs/* /health

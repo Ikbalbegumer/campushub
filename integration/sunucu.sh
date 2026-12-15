@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Butun CampusHub'i tek sunucuda yonetir. Rehber: ../docs/tek-sunucu.md
 #
-#   ./sunucu.sh kur [alan-adi]   ilk kurulum ve guncelleme
+#   ./sunucu.sh kur [alan-adi]   ilk kurulum ve guncelleme (Codespaces'te alan adi yazilmaz)
 #   ./sunucu.sh ornek            ornek kulup ve etkinlik ekler
 #   ./sunucu.sh test             uctan uca test (test verisi birakir, sonra: sifirla)
 #   ./sunucu.sh durum            servislerin durumu
@@ -39,11 +39,19 @@ env_hazirla() {
 }
 
 kur() {
-  local domain="${1:-}"
+  local domain="${1:-}" site=""
+  if [ "${CODESPACES:-}" = "true" ] && [ -z "$domain" ]; then
+    # HTTPS'i GitHub saglar; Caddy container icinde duz HTTP dinler
+    domain="${CODESPACE_NAME}-80.${GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN:-app.github.dev}"
+    site=":80"
+  fi
   case "$domain" in
     */*|*:*|*" "*) hata "Alan adini https:// ve / olmadan yazin, or. ornek.com" ;;
   esac
   env_hazirla "$domain"
+  # Diger komutlar da ayni ayari kullansin diye .env'de durur
+  sed -i '/^SITE=/d' .env
+  [ -z "$site" ] || echo "SITE=$site" >> .env
   # Bellek yetsin diye servisler sirayla derlenir. --pull yok: Docker Hub limitine takilmasin.
   for s in auth-service ai-service club-event-service registration-service live-data-service gateway frontend; do
     echo "== Derleniyor: $s"
@@ -72,5 +80,5 @@ case "${1:-}" in
     docker volume rm campushub_campushub-db-data
     dc up -d --wait --wait-timeout 300
     ;;
-  *) sed -n '2,10p' "$0"; exit 1 ;;
+  *) sed -n '4,9p' "$(basename "$0")"; exit 1 ;;
 esac

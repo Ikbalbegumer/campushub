@@ -17,7 +17,7 @@ services:
       - "80:80"
       - "443:443"
     environment:
-      DOMAIN: ${DOMAIN:?.env dosyasinda DOMAIN yok}
+      SITE: ${SITE:-${DOMAIN:?.env dosyasinda DOMAIN yok}}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy-data:/data

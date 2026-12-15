@@ -318,12 +318,11 @@ def section_auth_security(ctx):
     role = None
     if token_admin:
         role = jwt_parts(token_admin)[1].get("role")
+    check("Kayitta rol secilemiyor (role: SYSTEM_ADMIN gonderen STUDENT oluyor)", role == "STUDENT", f"rol: {role}")
     if role == "SYSTEM_ADMIN":
         s, j, raw, _ = http("GET", f"{GATEWAY}/api/registrations?userId={ctx['user_a'] if ctx else 1}", token=token_admin)
         finding("kritik", "POST /auth/register govdesindeki \"role\" alani kabul ediliyor: herkes kendini "
                           f"SYSTEM_ADMIN yapabiliyor (bu hesapla baska kullanicinin kayitlari okundu: HTTP {s}).")
-    else:
-        info(f"Kayitta rol secme engellenmis (rol: {role})")
 
     s, j, raw, _ = http("GET", f"{AUTH}/users/1")
     if s == 200 and "email" in raw:
@@ -365,8 +364,10 @@ def section_live_data(token):
     print("\nE. Grup 6 Live Data guvenlik denetimi (Gorev 4)")
     s, j, raw, h = http("GET", f"{LIVE}/health")
     info(f"/health cevabi: {s} {raw[:80]!r} (Content-Type: {h.get('Content-Type')})")
-    if j is None:
-        finding("dusuk", "Live Data /health ortak JSON formatinda degil (kapsam madde 24: service/status/version).")
+    check("Live Data /health ortak formatta", {"service", "status", "version"} <= set(j or {}), raw[:80])
+
+    s, j, raw, _ = http("POST", f"{GATEWAY}/api/stream/start", {"rate": 50}, token)
+    check("Canli akis baslatma  POST /api/stream/start -> 200", s == 200, f"gelen {s} {raw[:100]}")
 
     try:
         import websockets  # noqa: F401
@@ -376,7 +377,9 @@ def section_live_data(token):
 
     try:
         msg = asyncio.run(ws_receive(LIVE_WS, origin="https://kotu-niyetli-site.example"))
-        check("Live Data WebSocket yayini calisiyor (/ws)", True)
+        data = _json(msg) or {}
+        check("Canli olaylar arayuzun bekledigi alanlarla geliyor (/ws)",
+              set(data) == {"timestamp", "userId", "eventId", "action"} and isinstance(data["userId"], int), msg[:160])
         info(f"Ornek mesaj: {msg[:160]}")
         finding("orta", "/ws baglantisi token istemiyor ve her Origin'i kabul ediyor (CheckOrigin: true): "
                         "herhangi bir site canli akisa baglanabilir.")
@@ -387,12 +390,6 @@ def section_live_data(token):
     except Exception as e:
         check("Live Data WebSocket yayini calisiyor (/ws)", False, str(e)[:160])
 
-    s, j, raw, _ = http("POST", f"{GATEWAY}/api/stream/start", {"rate": 50}, token)
-    info(f"Gateway POST /api/stream/start -> {s} {raw[:100]}")
-    s_direct, _, raw_direct, _ = http("POST", f"{LIVE}/stream/start", {"rate": 50})
-    if s_direct == 404:
-        finding("orta", f"Live Data'da /stream/start ve /stream/stop yok (dogrudan: 404 {raw_direct.strip()!r}); "
-                        f"Gateway bunu kullaniciya HTTP {s} olarak donuyor. Web arayuzundeki baslat/durdur dugmeleri calismiyor.")
     info("Gateway, Authorization basligini (kullanici token'i) Live Data'ya da iletiyor; Live Data token'i "
          "kullanmiyor ve loglamiyor. Sifrelere erisimi yok: veritabani ya da Auth baglantisi bulunmuyor.")
 
@@ -401,14 +398,13 @@ def section_live_data(token):
     time.sleep(3)
     restarts_after = container_restarts("live-data-container")
     crashed = restarts_after is not None and restarts_before is not None and restarts_after > restarts_before
-    logs = container_logs("live-data-container")
-    if crashed or "concurrent map" in logs:
-        finding("yuksek", "Ayni anda cok sayida WebSocket baglantisi acilip kapaninca Live Data coktu "
-                          "('fatal error: concurrent map writes', container yeniden baslatildi: "
-                          f"{restarts_before} -> {restarts_after}). Istemci map'i kilitsiz.")
-    else:
-        s, _, _, _ = http("GET", f"{LIVE}/health", timeout=5)
-        info(f"Baglanti stres testinden sonra Live Data /health -> {s}; cokme gorulmedi (kilitsiz map yine de risk).")
+    s, _, _, _ = http("GET", f"{LIVE}/health", timeout=5)
+    check("Cok sayida baglanti acilip kapaninca Live Data ayakta kaliyor",
+          s == 200 and not crashed and "concurrent map" not in container_logs("live-data-container"),
+          f"/health {s}, yeniden baslatma {restarts_before} -> {restarts_after}")
+
+    s, j, raw, _ = http("POST", f"{GATEWAY}/api/stream/stop", token=token)
+    check("Canli akis durdurma  POST /api/stream/stop -> 200", s == 200, f"gelen {s} {raw[:100]}")
 
 
 # ------------------------------------------------------------------ main

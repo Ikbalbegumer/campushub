@@ -123,11 +123,17 @@ jobs:
           curl -fsSk https://localhost/health | jq -e '.service == "api-gateway"'
           curl -fsSkL -o /dev/null https://localhost/docs
           curl -fsSk https://localhost/api/events | jq -e 'length == 4'
+          # Gercek model farkli etkinliklere farkli kategori verir (fake hepsine aynisini verir)
+          curl -fsSk https://localhost/api/events | jq -c '.[] | [.title, .categories, .categoryConfidence]'
+          curl -fsSk https://localhost/api/events | jq -e '[.[].categories] | unique | length > 1'
           # WebSocket: 101 sonrasi baglanti acik kalir, curl zaman asimiyla biter
           WS=$(curl -sk --http1.1 -m 5 -o /dev/null -w '%{http_code}' https://localhost/ws \
             -H 'Connection: Upgrade' -H 'Upgrade: websocket' -H 'Sec-WebSocket-Version: 13' \
             -H 'Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==' || true)
           echo "WebSocket: $WS"; test "$WS" = 101
+
+      - name: Bellek kullanimi (bilgi)
+        run: docker stats --no-stream --format '{{.Name}} {{.MemUsage}}'
 
       - name: Disariya sadece 80 ve 443 acik mi
         run: |

@@ -35,6 +35,8 @@ services:
 
   ai-service:
     ports: !override ["127.0.0.1:8005:8005"]
+    environment:
+      CLASSIFIER_BACKEND: ${AI_CLASSIFIER_BACKEND:-real}   # sunucuda gercek model
 
   club-event-service:
     ports: !override ["127.0.0.1:8003:8003"]

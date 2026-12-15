@@ -24,8 +24,14 @@ tarayıcı ──> Caddy (HTTPS) ─┬─> Web arayüzü
 | AI sınıflandırma | 5 | Python | [kaderterik/campushub-ai-service](https://github.com/kaderterik/campushub-ai-service) |
 | Live Data | 6 | Go | [Ikbalbegumer/campushub-live-data-service](https://github.com/Ikbalbegumer/campushub-live-data-service) |
 
-Diğer grupların kodu buraya kopyalanmaz. Kurulum sırasında kendi repolarından, test edilmiş sabit bir
-sürümle derlenir.
+Diğer grupların kodu kurulum sırasında kendi repolarından, test edilmiş sabit bir sürümle derlenir.
+Servisler birlikte çalışsın diye üç yerde geçici düzeltme eklenir:
+
+| Servis | Eklenen düzeltme |
+|---|---|
+| [Auth](integration/auth-service/Dockerfile) | Kayıtta `role` alanı yok sayılır; kimse kendini yönetici yapamaz |
+| [Club / Event](integration/club-event-service/Dockerfile) | PostgreSQL sürücüsü eklenir |
+| [Live Data](integration/live-data-service/Dockerfile) | Veri seti Grup 6'nın; yayın kodu web arayüzüyle uyumlu olacak şekilde bu repoda yazıldı |
 
 ## Çalıştırma
 
@@ -54,9 +60,10 @@ Her değişiklikte GitHub Actions şunları çalıştırır:
 
 ## Bilinen eksikler
 
-- Auth Service kayıt isteğindeki `role` alanını kabul ediyor: isteyen kendini `SYSTEM_ADMIN` yapabilir.
-  Gerçek şifre ve kişisel bilgi girmeyin.
-- AI varsayılan olarak `fake` modda çalışır; kategoriler gerçek tahmin değildir.
+- Giriş yapan her kullanıcı kulüp ve etkinlik ekleyebilir; rol kontrolü yoktur.
+- Canlı akış ortaktır: bir kullanıcı durdurursa herkeste durur.
+- Canlı veri setinde `CANCEL` olayı yoktur, paneldeki "İptal" sayacı 0 kalır.
+- Demo sistemidir; gerçek şifre ve kişisel bilgi girmeyin.
 
 ## Emeği geçenler
 

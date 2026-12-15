@@ -26,7 +26,6 @@ env_hazirla() {
         echo "EVENT_DB_PASSWORD=$(openssl rand -hex 24)"
         echo "REGISTRATION_DB_PASSWORD=$(openssl rand -hex 24)"
         echo "JWT_SECRET=$(openssl rand -hex 48)"
-        echo "AI_CLASSIFIER_BACKEND=fake"
         echo "DOMAIN=$domain"
       } > .env
     )
@@ -52,12 +51,13 @@ kur() {
   # Diger komutlar da ayni ayari kullansin diye .env'de durur
   sed -i '/^SITE=/d' .env
   [ -z "$site" ] || echo "SITE=$site" >> .env
+  # 900 sn: gercek AI modeli ilk acilista indirilir.
   # Bellek yetsin diye servisler sirayla derlenir. --pull yok: Docker Hub limitine takilmasin.
   for s in auth-service ai-service club-event-service registration-service live-data-service gateway frontend; do
     echo "== Derleniyor: $s"
     dc build "$s"
   done
-  dc up -d --wait --wait-timeout 300 || { dc ps -a; hata "Bazi servisler acilmadi. Bakmak icin: ./sunucu.sh log"; }
+  dc up -d --wait --wait-timeout 900 || { dc ps -a; hata "Bazi servisler acilmadi. Bakmak icin: ./sunucu.sh log"; }
   echo
   echo "Hazir: https://$(env_oku DOMAIN)   (Swagger: https://$(env_oku DOMAIN)/docs)"
 }

@@ -68,7 +68,10 @@ Codespace durup yeniden açıldığında `./sunucu.sh kur` komutunu tekrar çal�
 
 ## Bilinen eksikler
 
-- **Grup 2:** kayıt isteğindeki `role` alanı kabul ediliyor; herkes kendini `SYSTEM_ADMIN` yapabilir.
-  Düzeltme Auth Service kodunda yapılmalı. O zamana kadar gerçek kişisel bilgi girmeyin.
-- **AI** varsayılan olarak `fake` modda. Gerçek model için `.env`'de `AI_CLASSIFIER_BACKEND=real` yapıp
-  `./sunucu.sh kur` çalıştırın; daha fazla bellek ister.
+- Giriş yapan her kullanıcı kulüp ve etkinlik ekleyebilir. Demo sistemidir; gerçek kişisel bilgi girmeyin.
+
+## Yapay zekâ modeli
+
+Sunucuda gerçek model çalışır: ilk kurulumda indirilir (birkaç dakika), sonra diskte kalır ve yaklaşık 1 GB
+bellek kullanır. Bellek yetmezse `.env`'ye `AI_CLASSIFIER_BACKEND=fake` yazıp `./sunucu.sh kur` çalıştırın;
+o zaman her etkinlik aynı kategoriyi alır.

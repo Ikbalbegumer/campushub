@@ -44,7 +44,11 @@ services:
 
   # ---------------------------------------------------------------- Grup 2: Auth (Java)
   auth-service:
-    build: https://github.com/campushub-Authentication-Service/campushub-auth-service.git#6f92f0ace896523f3bbb40ecb5e3e6a60d2188fe
+    # Grup 2'nin kodu + kayitta rol secmeyi engelleyen duzeltme (auth-service/Dockerfile'daki not)
+    build:
+      context: ./auth-service
+      additional_contexts:
+        upstream: https://github.com/campushub-Authentication-Service/campushub-auth-service.git#6f92f0ace896523f3bbb40ecb5e3e6a60d2188fe
     container_name: auth-container
     ports:
       - "8002:8002"
@@ -76,8 +80,10 @@ services:
     ports:
       - "8005:8005"
     environment:
-      # fake: model indirmeden hizli calisir. Demo icin "real" yapilabilir (ilk acilis uzun surer).
+      # fake: model indirmeden hizli calisir. real: gercek model (ilk acilista indirilir, ~1 GB bellek).
       CLASSIFIER_BACKEND: ${AI_CLASSIFIER_BACKEND:-fake}
+    volumes:
+      - ai-model:/home/appuser   # indirilen model kalici olsun
     restart: unless-stopped
 
   # ---------------------------------------------------------------- Grup 3: Club / Event (Python)
@@ -93,7 +99,7 @@ services:
     environment:
       DATABASE_URL: postgresql://event_svc:${EVENT_DB_PASSWORD}@central-db:5432/campushub
       AI_SERVICE_URL: http://ai-service:8005
-      AI_TIMEOUT_SECONDS: "5"
+      AI_TIMEOUT_SECONDS: "8"   # Gateway'in 10 sn'lik sinirindan kisa olmali
       AI_ENABLED: "true"
       CORS_ORIGINS: "*"
     depends_on:
@@ -130,7 +136,11 @@ services:
 
   # ---------------------------------------------------------------- Grup 6: Live Data (Go)
   live-data-service:
-    build: https://github.com/Ikbalbegumer/campushub-live-data-service.git#afc21a6fbcd10c4f36703cf8a216e9007db0f07b
+    # Grup 6'nin veri seti + arayuzle uyumlu yayin kodu (live-data-service/Dockerfile'daki not)
+    build:
+      context: ./live-data-service
+      additional_contexts:
+        upstream: https://github.com/Ikbalbegumer/campushub-live-data-service.git#afc21a6fbcd10c4f36703cf8a216e9007db0f07b
     container_name: live-data-container
     ports:
       - "8080:8080"
@@ -183,3 +193,4 @@ services:
 
 volumes:
   campushub-db-data:
+  ai-model:

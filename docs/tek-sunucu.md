@@ -54,8 +54,8 @@ Demo için ücretsiz ve geçici bir seçenek. Codespace boşta kalınca durur; k
 2. Terminalde: `cd integration && ./sunucu.sh kur && ./sunucu.sh ornek`
 3. Siteyi herkese açın: `./sunucu.sh ac` (veya **Ports** sekmesinde 80 numaralı portu **Public** yapın).
 
-Codespace durup yeniden açıldığında servisler kendiliğinden başlar ve veriler korunur; sadece
-`./sunucu.sh ac` komutunu tekrar çalıştırın. `sifirla` komutundan sonra da aynısı gerekir.
+Codespace durup yeniden açıldığında veriler korunur; `./sunucu.sh ac` komutunu tekrar çalıştırın. Kapalı
+kalan servisleri başlatır ve siteyi yeniden herkese açar. `sifirla` komutundan sonra da aynısı gerekir.
 
 ## Günlük kullanım
 

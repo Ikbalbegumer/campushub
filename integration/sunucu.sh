@@ -2,7 +2,7 @@
 # Butun CampusHub'i tek sunucuda yonetir. Rehber: ../docs/tek-sunucu.md
 #
 #   ./sunucu.sh kur [alan-adi]   ilk kurulum ve guncelleme (Codespaces'te alan adi yazilmaz)
-#   ./sunucu.sh ac               Codespaces: siteyi herkese acar (yeniden baslayinca kapanir)
+#   ./sunucu.sh ac               Codespaces yeniden acilinca: servisleri baslatir, siteyi herkese acar
 #   ./sunucu.sh ornek            ornek kulup ve etkinlik ekler
 #   ./sunucu.sh test             uctan uca test (test verisi birakir, sonra: sifirla)
 #   ./sunucu.sh durum            servislerin durumu
@@ -64,10 +64,21 @@ kur() {
   [ "$site" != ":80" ] || echo "Siteyi herkese acmak icin: ./sunucu.sh ac"
 }
 
+# Codespace aniden durunca veritabani kendiliginden acilmayabiliyor; ona bagli servisler de surekli
+# kapanip aciliyor. Once veritabanini, sonra calismayanlari baslatir.
+baslat() {
+  dc up -d --wait --wait-timeout 120 central-db
+  for s in auth-service club-event-service registration-service; do
+    [ -n "$(dc ps -q --status running "$s")" ] || dc restart "$s"
+  done
+  dc up -d --wait --wait-timeout 600 || { dc ps -a; hata "Bazi servisler acilmadi. Bakmak icin: ./sunucu.sh log"; }
+}
+
 case "${1:-}" in
   kur)     kur "${2:-}" ;;
   ac)
     [ "${CODESPACES:-}" = "true" ] || hata "Bu komut sadece GitHub Codespaces icindir."
+    baslat
     gh codespace ports visibility 80:public -c "$CODESPACE_NAME"
     echo "Herkese acik: https://$(env_oku DOMAIN)"
     ;;

@@ -73,6 +73,6 @@ Codespace durup yeniden açıldığında servisler kendiliğinden başlar ve ver
 
 ## Yapay zekâ modeli
 
-Sunucuda gerçek model çalışır: ilk kurulumda indirilir (birkaç dakika), sonra diskte kalır ve yaklaşık 1,5 GB
+Sunucuda gerçek model çalışır: ilk kurulumda indirilir (birkaç dakika), sonra diskte kalır ve yaklaşık 2 GB
 bellek kullanır. Bellek yetmezse `.env`'ye `AI_CLASSIFIER_BACKEND=fake` yazıp `./sunucu.sh kur` çalıştırın;
 o zaman her etkinlik aynı kategoriyi alır.

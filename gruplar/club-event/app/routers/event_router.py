@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 
 from app.clients.ai_client import AIClient
-from app.database import get_db
+from app.database import get_db, to_response
 from app.dependencies import get_ai_client
 from app.schemas.schemas import EventCreate, EventResponse
 from app.security import require_user
@@ -30,7 +30,8 @@ async def create_event(
     db: Session = Depends(get_db),
     ai_client: AIClient = Depends(get_ai_client),
 ):
-    return await EventService.create_event(db, event, ai_client)
+    created = await EventService.create_event(db, event, ai_client)
+    return to_response(db, EventResponse, created)
 
 
 @router.get("", response_model=list[EventResponse])
@@ -39,7 +40,8 @@ def list_events(
     category: Optional[str] = Query(None, description="TECHNOLOGY, SPORT, ART, CAREER, SOCIAL, OTHER"),
     db: Session = Depends(get_db),
 ):
-    return EventService.list_events(db, club_id=club_id, category=category)
+    events = EventService.list_events(db, club_id=club_id, category=category)
+    return to_response(db, EventResponse, events)
 
 
 @router.get(
@@ -49,4 +51,4 @@ def list_events(
     summary="Get an event (used by Registration Service to check existence and capacity)",
 )
 def get_event(event_id: int, db: Session = Depends(get_db)):
-    return EventService.get_event_by_id(db, event_id)
+    return to_response(db, EventResponse, EventService.get_event_by_id(db, event_id))

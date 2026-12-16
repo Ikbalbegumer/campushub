@@ -16,6 +16,12 @@
 	}
 
 	handle {
+		# Sayfaya disaridan script eklenmesini (XSS) zorlastirir; token tarayicida saklaniyor
+		header {
+			Content-Security-Policy "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+			X-Content-Type-Options nosniff
+			Referrer-Policy same-origin
+		}
 		reverse_proxy frontend:80
 	}
 }

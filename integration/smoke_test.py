@@ -27,6 +27,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
 GATEWAY = os.getenv("GATEWAY_URL", "http://localhost:8000")
 AUTH = os.getenv("AUTH_URL", "http://localhost:8002")
@@ -300,7 +301,7 @@ def section_auth_security(ctx):
          f"her istekte yeni token: hayir (ayni token istek basina tekrar kullaniliyor)")
     finding("bilgi", f"Token imzali ({header.get('alg')}) ama sifreli degil: e-posta, ad, rol ve userId "
                      "token'i goren herkes tarafindan okunabilir.")
-    finding("orta", f"Refresh token / cikis (logout) / iptal yok: calinan token {life_h:.0f} saat gecerli kalir.")
+    finding("dusuk", f"Refresh token yok; token {life_h:.0f} saat gecerli (cikis yapinca Gateway reddeder).")
 
     # Varsayilan (GitHub'da acik) anahtarla sahte SYSTEM_ADMIN token'i
     forged = forge_jwt(AUTH_PUBLIC_DEFAULT_SECRET, {
@@ -322,8 +323,12 @@ def section_auth_security(ctx):
                       {"name": "Zayif", "email": f"zayif.{RUN}@campushub.test", "password": "1234"})
     check("4 karakterlik sifre reddediliyor -> 400", s == 400, f"gelen {s}")
     codes = [http("POST", f"{AUTH}/auth/login", {"email": email, "password": f"yanlis{i}"})[0] for i in range(8)]
-    if all(c == 401 for c in codes):
-        finding("orta", "Giris denemelerinde sinir yok: 8 yanlis sifre denemesinin hepsi 401, engelleme yok.")
+    check("Art arda yanlis sifrede giris engelleniyor -> 429", 429 in codes, str(codes))
+
+    _, _, token, _, _ = new_user("cikis")
+    http("POST", f"{GATEWAY}/api/auth/logout", token=token)
+    s, _, _, _ = http("GET", f"{GATEWAY}/api/auth/me", token=token)
+    check("Cikis yapilan token reddediliyor -> 401", s == 401, f"gelen {s}")
 
 
 # ------------------------------------------------------------------ E
@@ -400,6 +405,23 @@ def section_live_data(token):
     check("Canli akis durdurma  POST /api/stream/stop -> 200", s == 200, f"gelen {s} {raw[:100]}")
 
 
+# ------------------------------------------------------------------ F
+def section_load(total=500, parallel=80):
+    print(f"\nF. Yuk testi: GET /api/events, {total} istek, {parallel} eszamanli")
+
+    def one(_):
+        start = time.time()
+        return http("GET", f"{GATEWAY}/api/events")[0], time.time() - start
+
+    with ThreadPoolExecutor(parallel) as pool:
+        results = list(pool.map(one, range(total)))
+    times = sorted(t for _, t in results)
+    bad = [s for s, _ in results if s != 200]
+    info(f"ortalama {sum(times) / total * 1000:.0f} ms, p95 {times[int(total * 0.95)] * 1000:.0f} ms, "
+         f"en uzun {times[-1] * 1000:.0f} ms")
+    check("Yuk altinda butun istekler 200", not bad, f"{len(bad)} hatali: {sorted(set(bad))}")
+
+
 # ------------------------------------------------------------------ main
 def main():
     print(f"CampusHub entegrasyon testi  (gateway: {GATEWAY})")
@@ -408,6 +430,7 @@ def main():
     section_database()
     section_auth_security(ctx)
     section_live_data(ctx["token_a"] if ctx else None)
+    section_load()
 
     print("\n================ OZET ================")
     print(f"Fonksiyonel hata: {len(failures)}")

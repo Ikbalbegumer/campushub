@@ -91,7 +91,8 @@ bütün sistemi kurup üye olma, giriş, etkinlik, kayıt, kontenjan, iptal, ver
 
 ## 7. Bilinen eksikler
 
-- Token 24 saat geçerli; çıkış yapınca sunucuda iptal edilmiyor.
+- Token tarayıcının yerel deposunda tutuluyor; HttpOnly çerez daha güvenli olurdu.
+- Çıkış yapılan token'ların ve hatalı giriş denemelerinin listesi bellekte; servis yeniden başlayınca sıfırlanıyor.
 - Giriş yapan herkes kulüp ve etkinlik ekleyebiliyor.
 - Ücretsiz sunucu boşta kalınca kapanıyor.
 

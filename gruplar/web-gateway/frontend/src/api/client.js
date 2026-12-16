@@ -28,6 +28,7 @@ const FRIENDLY_MESSAGES = {
   ALREADY_REGISTERED: 'Bu etkinliğe zaten kayıtlısınız.',
   INVALID_CREDENTIALS: 'E-posta adresi veya şifre hatalı.',
   FORBIDDEN: 'Bu işlem için yetkiniz yok.',
+  TOO_MANY_ATTEMPTS: 'Çok fazla giriş denemesi yapıldı. Lütfen 5 dakika sonra tekrar deneyin.',
 };
 
 const CLIENT_SIDE_CODES = new Set(['EVENT_FULL', 'ALREADY_REGISTERED', 'INVALID_CREDENTIALS']);
@@ -69,7 +70,7 @@ export async function apiRequest(path, { method = 'GET', body, timeoutMs = DEFAU
   if (res.ok) return data;
 
   const code = data?.error || '';
-  const isClientIssue = [400, 401, 403, 404, 409].includes(res.status) || CLIENT_SIDE_CODES.has(code);
+  const isClientIssue = [400, 401, 403, 404, 409, 429].includes(res.status) || CLIENT_SIDE_CODES.has(code);
   const error = buildError(FRIENDLY_MESSAGES[code] || data?.message || `İstek tamamlanamadı (${res.status})`, {
     kind: isClientIssue ? 'warning' : 'system',
     status: res.status,
@@ -91,6 +92,7 @@ export const api = {
   register: (name, email, password) =>
     apiRequest('/api/auth/register', { method: 'POST', body: { name, email, password } }),
   me: () => apiRequest('/api/auth/me'),
+  logout: () => apiRequest('/api/auth/logout', { method: 'POST' }),
 
   listClubs: () => apiRequest('/api/clubs'),
   getClub: (id) => apiRequest(`/api/clubs/${encodeURIComponent(id)}`),

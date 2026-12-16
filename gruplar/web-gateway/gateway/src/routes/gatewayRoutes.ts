@@ -1,7 +1,8 @@
 ﻿import { FastifyInstance, FastifyRequest } from 'fastify';
 import { config } from '../config';
 import { forwardRequest } from '../clients/httpClient';
-import { verifyJwt } from '../middleware/auth';
+import { bearerToken, verifyJwt } from '../middleware/auth';
+import { revokeToken } from '../middleware/revokedTokens';
 
 function getAuthHeaders(req: FastifyRequest): Record<string, string> {
   const auth = req.headers.authorization;
@@ -69,6 +70,23 @@ export async function registerGatewayRoutes(app: FastifyInstance) {
     async (req, reply) => {
       const res = await forwardRequest(config.services.auth, '/auth/login', 'POST', req.body);
       return reply.status(res.status).send(res.data);
+    }
+  );
+
+  app.post(
+    '/api/auth/logout',
+    {
+      preHandler: [verifyJwt],
+      schema: {
+        tags: ['Auth'],
+        summary: 'Çıkış yap (token bundan sonra kabul edilmez)',
+        security: bearerSecurity,
+      },
+    },
+    async (req) => {
+      const oneDayLater = Math.floor(Date.now() / 1000) + 24 * 60 * 60;
+      revokeToken(bearerToken(req), req.user.exp ?? oneDayLater);
+      return { status: 'LOGGED_OUT' };
     }
   );
 

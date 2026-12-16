@@ -209,6 +209,7 @@ Başarılı Yanıt – `200 OK`:
 Olası Hatalar:
 - `400 Bad Request`: Geçersiz istek.
 - `401 Unauthorized`: E-posta veya parola hatalı.
+- `429 Too Many Requests`: Aynı hesap için 5 dakikada 5'ten fazla deneme (`TOO_MANY_ATTEMPTS`).
 
 ### 5.3 JWT Token Doğrulama
 

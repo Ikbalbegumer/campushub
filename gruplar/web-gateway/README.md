@@ -43,6 +43,7 @@ Gateway çalışırken Swagger UI `/docs`, OpenAPI şeması `/docs/json` adresin
 |---|---|---|---|
 | GET | `/health` | – | Gateway'in durumu |
 | POST | `/api/auth/register`, `/api/auth/login` | Auth | Üye ol, giriş yap |
+| POST | `/api/auth/logout` 🔒 | Gateway | Çıkış yap; token artık kabul edilmez |
 | GET | `/api/auth/me` 🔒 | Auth | Giriş yapan kullanıcı |
 | GET | `/api/auth/users/{id}` 🔒 | Auth | Kullanıcı bilgisi (kendisi veya yönetici) |
 | GET | `/api/clubs`, `/api/clubs/{id}`, `/api/clubs/{id}/events` | Club/Event | Kulüpler |

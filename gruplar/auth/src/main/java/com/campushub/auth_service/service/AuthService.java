@@ -8,6 +8,7 @@ import com.campushub.auth_service.model.Role;
 import com.campushub.auth_service.model.User;
 import com.campushub.auth_service.repository.UserRepository;
 import com.campushub.auth_service.security.JwtService;
+import com.campushub.auth_service.security.LoginAttemptLimiter;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -21,11 +22,14 @@ public class AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final LoginAttemptLimiter loginLimiter;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService) {
+    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, JwtService jwtService,
+                       LoginAttemptLimiter loginLimiter) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.loginLimiter = loginLimiter;
     }
 
     public RegisterResponse register(RegisterRequest request) {
@@ -51,6 +55,11 @@ public class AuthService {
     }
 
     public LoginResponse login(LoginRequest request) {
+        if (!loginLimiter.tryAcquire(request.getEmail())) {
+            throw new ApiException(HttpStatus.TOO_MANY_REQUESTS, "TOO_MANY_ATTEMPTS",
+                    "Too many login attempts. Please try again later.");
+        }
+
         User user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow(() -> new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Invalid email or password."));
 
@@ -58,6 +67,7 @@ public class AuthService {
             throw new ApiException(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", "Invalid email or password.");
         }
 
+        loginLimiter.reset(request.getEmail());
         String token = jwtService.generateToken(user);
         return new LoginResponse(token, user.getId());
     }

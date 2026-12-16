@@ -103,6 +103,17 @@ test('kayitta userId token\'dan alinir ve token servise iletilir', async () => {
   assert.equal(received[0].authorization, headers.authorization);
 });
 
+test('cikis yapilan token artik kabul edilmez, digerleri etkilenmez', async () => {
+  const headers = auth(50);
+  const me = (h: { authorization: string }) => app.inject({ url: '/api/registrations/me', headers: h });
+
+  assert.equal((await me(headers)).statusCode, 200);
+  const res = await app.inject({ method: 'POST', url: '/api/auth/logout', headers });
+  assert.equal(res.statusCode, 200);
+  assert.equal((await me(headers)).statusCode, 401);
+  assert.equal((await me(auth(51))).statusCode, 200);
+});
+
 test('baskasi adina kayit yapilamaz', async () => {
   const res = await app.inject({
     method: 'POST', url: '/api/registrations', headers: auth(42), payload: { eventId: 31, userId: 7 },

@@ -652,7 +652,11 @@ export default function App() {
               <span style={styles.userPill}>
                 <strong>{user.name}</strong>
               </span>
-              <button style={styles.dangerBtn} onClick={handleLogout}>
+              <button style={styles.dangerBtn} onClick={() => {
+                  // Token sunucuda da gecersiz olsun; gateway'e ulasilamasa bile cikis yapilir
+                  api.logout().catch(() => {});
+                  handleLogout();
+                }}>
                 Çıkış Yap
               </button>
             </div>

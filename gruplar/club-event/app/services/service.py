@@ -45,6 +45,7 @@ class EventService:
     @staticmethod
     async def create_event(db: Session, event_data: EventCreate, ai_client: AIClient):
         ClubService.get_club_by_id(db, event_data.club_id)
+        db.rollback()  # AI cevabi saniyeler surebilir: beklerken veritabani baglantisi tutulmasin
 
         result = await ai_client.classify(EventService.build_classification_text(event_data))
         logger.info(

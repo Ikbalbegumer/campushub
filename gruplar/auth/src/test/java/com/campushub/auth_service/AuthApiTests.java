@@ -106,6 +106,23 @@ class AuthApiTests {
     }
 
     @Test
+    void tooManyWrongPasswordsBlockTheAccountTemporarily() throws Exception {
+        String register = ALI.replace("ali@", "deneme@");
+        String right = "{\"email\": \"deneme@ogrenci.edu.tr\", \"password\": \"123456\"}";
+        String wrong = right.replace("123456", "yanlis");
+        postJson("/auth/register", register).andExpect(status().isCreated());
+
+        for (int i = 0; i < 4; i++) postJson("/auth/login", wrong).andExpect(status().isUnauthorized());
+        postJson("/auth/login", right).andExpect(status().isOk()); // başarılı giriş sayacı sıfırlar
+
+        for (int i = 0; i < 5; i++) postJson("/auth/login", wrong).andExpect(status().isUnauthorized());
+        postJson("/auth/login", right).andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.error").value("TOO_MANY_ATTEMPTS"));
+        // Başka hesaplar etkilenmez
+        postJson("/auth/login", wrong.replace("deneme@", "baska@")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
     void userInfoIsOnlyForTheUserOrAdmin() throws Exception {
         User ali = users.save(new User("Ali", "ali@a.com", "x", Role.STUDENT));
         User veli = users.save(new User("Veli", "veli@a.com", "x", Role.STUDENT));

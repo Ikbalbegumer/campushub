@@ -1,4 +1,4 @@
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload, selectinload
 from app.models.models import Club, Event, EventCategory, ClubMembership, EventRegistration
 from app.schemas.schemas import (
     ClubCreate,
@@ -78,7 +78,8 @@ class EventRepository:
         skip: int = 0,
         limit: int = 100,
     ) -> list[Event]:
-        query = db.query(Event)
+        # Kulup ve kategoriler bastan yuklenir; yoksa her etkinlik icin ayrica sorgu atilir
+        query = db.query(Event).options(joinedload(Event.club), selectinload(Event.category_links))
         if category:
             query = query.filter(Event.category_links.any(EventCategory.category == category))
         if club_id is not None:

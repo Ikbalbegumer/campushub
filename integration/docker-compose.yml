@@ -56,7 +56,7 @@ services:
       # Gateway ile AYNI olmali. En az 64 karakter: Auth (JJWT) algoritmayi anahtar uzunluguna gore
       # secer, 64+ karakter -> HS512. Gateway de HS512 bekler (JWT_ALGORITHM).
       JWT_SECRET: ${JWT_SECRET:?}
-      JWT_EXPIRATION: "86400000"
+      JWT_EXPIRATION: "28800000"   # 8 saat
     depends_on:
       central-db:
         condition: service_healthy
